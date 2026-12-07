@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "prebuild": "node scripts/optimize-journalism-images.mjs",
+    "check": "node scripts/check-data.mjs",
+    "prebuild": "node scripts/check-data.mjs && node scripts/optimize-journalism-images.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint ."
