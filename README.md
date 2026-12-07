@@ -14,7 +14,7 @@ cp .env.example .env.local   # then fill it in; see "Journalism uploads" below
 npm run dev
 ```
 
-Open http://localhost:3000. Every page except `/journalism` works without the env file; that page and the team pages need the Redis and Google values.
+Open http://localhost:3000. Every page works without the env file except `/journalism` (needs the Redis values) and `/journalism/manage` and `/journalism/access` (need Redis and Google).
 
 Before opening a pull request:
 
@@ -38,7 +38,7 @@ src/shared/           Design tokens (globals.css), fonts, site links, shared com
 src/shared/journalism.js  File rules the browser and server share (types, 15 MB limit, email normalising)
 src/server/           Server-only code for Journalism: Redis + Blob store, who-can-do-what checks
 pages/api/journalism/ Upload token, post create/edit/delete, uploader list, cleanup, daily keepalive
-auth.js               Google sign-in (Auth.js); app/api/auth/ serves its endpoints
+auth.js               Google sign-in (Auth.js); pages/api/auth/[...nextauth].js serves its endpoints
 src/utils/            Chapter and event helpers
 docs/revamp/          Screenshots from before and after the 2026 redesign
 REVAMP_PROGRESS.md    Design decisions, verification results and open items from the redesign
@@ -108,7 +108,8 @@ Anyone else who signs in sees "You don't have upload access. Ask the Director of
 4. **The rest of the env vars**, in *Project → Settings → Environment Variables*, for Production, Preview and Development:
    - `AUTH_SECRET`: any long random string (`openssl rand -base64 32`).
    - `OWNER_EMAILS`: `curingwithcare@gmail.com,your@email` (comma-separated, no spaces needed).
-   - `CRON_SECRET`: another random string. Vercel sends it with the daily cron request.
+   - `CRON_SECRET`: another random string. Vercel sends it with the daily cron request; the keepalive route refuses to run until it is set.
+   Previews share the production store, database and owner list, so a branch preview edits the real posts. Test with a throwaway post and delete it after. If that ever becomes a problem, create a second Blob store and Redis database and attach them to Preview only.
 5. **Locally**, run `vercel env pull .env.local` (or copy the values into `.env.local` by hand) and `npm run dev`.
 6. Redeploy once so the new variables apply. Then sign in at `/journalism/access` and add the first uploader.
 
@@ -118,7 +119,7 @@ Anyone else who signs in sees "You don't have upload access. Ask the Director of
 - [ ] Blob store is **Public**, created with "Add a read-write token environment variable" ticked, connected to Production, Preview **and Development**.
 - [ ] Upstash Redis is installed from the Vercel Marketplace and connected to all environments.
 - [ ] `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`, `OWNER_EMAILS` and `CRON_SECRET` are set for Production, Preview and Development, and the branch preview has been redeployed since.
-- [ ] On the branch preview, with Shruthi's real Google account on the uploader list: upload a PDF, view it, edit its title, replace its file, delete it; then as an owner add and remove an uploader email on `/journalism/access`.
+- [ ] On the branch preview, with the Director of Journalism's real Google account on the uploader list: upload a PDF, view it, edit its title, replace its file, delete it; then as an owner add and remove an uploader email on `/journalism/access`.
 - [ ] On that preview, open the browser console during an upload and confirm no Content-Security-Policy errors (uploads go to `vercel.com/api/blob`; the policy is in `next.config.mjs`).
 
 `vercel.json` schedules `/api/journalism/keepalive` once a day so the free Redis database is never archived for being idle. The public `/journalism` page is built statically and rebuilt on demand after every change; if Redis is unreachable during a build, the build fails on purpose instead of publishing an empty page.

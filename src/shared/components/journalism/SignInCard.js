@@ -22,7 +22,7 @@ export default function SignInCard({ error }) {
     <div className="max-w-md rounded-band bg-white p-6 shadow-card md:p-8">
       <p className="text-eyebrow text-care-700">Journalism team</p>
       <h2 className="font-display text-h3 mt-2 font-semibold text-ink">Sign in to post</h2>
-      <p className="mt-2 text-[0.9375rem] text-ink-2">Use the Google account the Director of Technology has on the list. Nothing is shared with Google beyond your name and email.</p>
+      <p className="mt-2 text-[0.9375rem] text-ink-2">Use the Google account the Director of Technology has on the list. Google only tells us your name and email address.</p>
       <Notice tone="error" className="mt-4">
         {error}
       </Notice>

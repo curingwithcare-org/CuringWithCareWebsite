@@ -51,7 +51,7 @@ export default function ManagedPost({ post, onChanged, onDeleted }) {
             <div className="min-w-0 flex-1">
               <FileBadge file={post.file} />
               <h3 className="font-display text-h3 mt-2 font-semibold text-ink">{post.title}</h3>
-              {post.description && <p className="mt-1.5 text-[0.9375rem] text-ink-2">{post.description}</p>}
+              {post.description && <p className="mt-1.5 whitespace-pre-line text-[0.9375rem] text-ink-2">{post.description}</p>}
               {byline && <p className="mt-2 text-sm text-muted">{byline}</p>}
             </div>
             <PostActions post={post} size="md" />
@@ -64,8 +64,8 @@ export default function ManagedPost({ post, onChanged, onDeleted }) {
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
             {mode === "confirm" ? (
               <>
-                <span className="mr-2 text-[0.9375rem] text-ink-2">Delete this post and its file? This can’t be undone.</span>
-                <button type="button" onClick={remove} disabled={busy} className={`${action} bg-[#b3391f] text-white hover:bg-[#962f19] disabled:opacity-60`}>
+                <span role="alert" className="mr-2 text-[0.9375rem] text-ink-2">Delete this post and its file? This can’t be undone.</span>
+                <button type="button" onClick={remove} disabled={busy} className={`${action} bg-alert-600 text-white hover:bg-alert-700 disabled:opacity-60`}>
                   {busy ? "Deleting…" : "Yes, delete"}
                 </button>
                 <button type="button" onClick={() => setMode("view")} disabled={busy} className={`${action} text-ink-2 hover:bg-paper-2`}>
@@ -74,11 +74,11 @@ export default function ManagedPost({ post, onChanged, onDeleted }) {
               </>
             ) : (
               <>
-                <button type="button" onClick={() => setMode("edit")} className={`${action} text-care-800 hover:bg-care-50`}>
+                <button type="button" onClick={() => setMode("edit")} aria-label={`Edit ${post.title}`} className={`${action} text-care-800 hover:bg-care-50`}>
                   <Icon name="pencil" size={16} />
                   Edit
                 </button>
-                <button type="button" onClick={() => setMode("confirm")} className={`${action} text-[#962f19] hover:bg-[#fdf2f0]`}>
+                <button type="button" onClick={() => setMode("confirm")} aria-label={`Delete ${post.title}`} className={`${action} text-alert-700 hover:bg-alert-50`}>
                   <Icon name="trash" size={16} />
                   Delete
                 </button>

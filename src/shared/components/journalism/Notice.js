@@ -2,7 +2,7 @@
 export default function Notice({ tone = "info", children, className = "" }) {
   if (!children) return null;
   const tones = {
-    error: "bg-[#fdf2f0] text-[#7a2e1f] ring-[#f0cfc7]",
+    error: "bg-alert-50 text-alert-800 ring-alert-200",
     success: "bg-care-50 text-care-800 ring-care-200",
     info: "bg-paper-2 text-ink-2 ring-line",
   };

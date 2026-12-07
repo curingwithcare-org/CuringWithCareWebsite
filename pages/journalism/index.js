@@ -12,7 +12,16 @@ export async function getStaticProps() {
   // Built once, then rebuilt on demand by the API routes after every upload, edit or delete.
   // If Redis is down this throws on purpose: better a failed build than a page that quietly says
   // "no posts yet" while the posts exist.
-  const posts = (await listPosts()).map((p) => ({ ...p, dateLabel: formatDate(p.createdAt) }));
+  // Only what the cards show. The full record (who posted it, the storage path) stays on the
+  // team pages; whatever is returned here ends up in the page's HTML for anyone to read.
+  const posts = (await listPosts()).map((p) => ({
+    id: p.id,
+    title: p.title,
+    description: p.description || "",
+    author: p.author || "",
+    dateLabel: formatDate(p.createdAt),
+    file: { name: p.file.name, kind: p.file.kind, size: p.file.size, url: p.file.url, downloadUrl: p.file.downloadUrl },
+  }));
   return { props: { posts }, revalidate: 3600 };
 }
 

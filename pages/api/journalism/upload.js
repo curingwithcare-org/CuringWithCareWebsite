@@ -4,8 +4,9 @@
 // the type, size and folder, so a tampered browser cannot upload anything else.
 
 import { handleUpload } from "@vercel/blob/client";
-import { BLOB_PREFIX, FILE_KINDS, MAX_FILE_BYTES, TYPES_SENTENCE, isAllowedBlobPath, kindForName } from "../../../src/shared/journalism";
+import { BLOB_PREFIX, FILE_KINDS, MAX_FILE_BYTES, NO_ACCESS_MESSAGE, TYPES_SENTENCE, isAllowedBlobPath, kindForName } from "../../../src/shared/journalism";
 import { ApiError, journalismRoute } from "../../../src/server/api";
+import { canUpload, roleFor } from "../../../src/server/access";
 
 export default journalismRoute(["POST"], "upload", async (req, res, viewer) => {
   if (!req.body || typeof req.body !== "object") throw new ApiError(400, "Send JSON.");
@@ -21,6 +22,9 @@ export default journalismRoute(["POST"], "upload", async (req, res, viewer) => {
       body: req.body,
       request: req,
       onBeforeGenerateToken: async (pathname) => {
+        // journalismRoute already turned non-uploaders away; check again here so the token
+        // handler never depends on the wrapper staying in front of it.
+        if (!canUpload(await roleFor(viewer.email))) throw new Error(NO_ACCESS_MESSAGE);
         const kind = kindForName(pathname);
         if (!pathname.startsWith(BLOB_PREFIX) || !isAllowedBlobPath(pathname) || !kind) {
           throw new Error(`That file type isn't allowed. Upload ${TYPES_SENTENCE}.`);

@@ -9,7 +9,7 @@ import { addUploader, getUploaders, removeUploader } from "../../../src/server/s
 export default journalismRoute(["GET", "POST", "DELETE"], "owner", async (req, res) => {
   if (req.method !== "GET") {
     const email = normalizeEmail(jsonBody(req).email);
-    if (!looksLikeEmail(email)) throw new ApiError(400, "That doesn't look like an email address.");
+    if (!looksLikeEmail(email) || email.length > 254) throw new ApiError(400, "That doesn't look like an email address.");
     if (req.method === "POST") {
       if (ownerEmails().includes(email)) throw new ApiError(400, "That person is already an owner, so they can upload.");
       await addUploader(email);

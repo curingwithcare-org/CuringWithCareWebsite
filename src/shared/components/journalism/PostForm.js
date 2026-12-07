@@ -121,7 +121,7 @@ export default function PostForm({ post, defaultAuthor = "", onSaved, onCancel }
       <div>
         <p className="text-[0.9375rem] font-medium text-ink">{editing ? "Replace the file" : "File"}</p>
         <label
-          className={`mt-1.5 flex cursor-pointer items-center gap-4 rounded-xl border border-dashed px-4 py-4 transition-colors ${
+          className={`mt-1.5 flex cursor-pointer items-center gap-4 rounded-xl border border-dashed px-4 py-4 transition-colors focus-within:ring-2 focus-within:ring-care-400 focus-within:ring-offset-2 ${
             file ? "border-care-400 bg-care-50" : "border-care-300 bg-paper hover:bg-white"
           } ${busy ? "pointer-events-none opacity-60" : ""}`}
         >
@@ -145,7 +145,7 @@ export default function PostForm({ post, defaultAuthor = "", onSaved, onCancel }
       <Notice tone="success">{done}</Notice>
 
       {stage && (
-        <div aria-live="polite">
+        <div role="progressbar" aria-label={stage.label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={stage.percent ?? undefined}>
           <div className="flex justify-between text-sm text-ink-2">
             <span>{stage.label}…</span>
             {stage.percent !== undefined && <span>{stage.percent}%</span>}

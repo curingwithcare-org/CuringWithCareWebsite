@@ -122,7 +122,8 @@ export default function Access({ viewer, allowed, signInError, owners = [], uplo
                     type="button"
                     onClick={() => change("DELETE", u)}
                     disabled={busy === u}
-                    className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-[0.9375rem] font-medium text-[#962f19] hover:bg-[#fdf2f0] disabled:opacity-60"
+                    aria-label={`Remove ${u}`}
+                    className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 text-[0.9375rem] font-medium text-alert-700 hover:bg-alert-50 disabled:opacity-60"
                   >
                     <Icon name="x" size={16} />
                     {busy === u ? "Removing…" : "Remove"}

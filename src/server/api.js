@@ -22,6 +22,7 @@ export function journalismRoute(methods, need, handler) {
         res.setHeader("Allow", methods.join(", "));
         throw new ApiError(405, `Use ${methods.join(" or ")}.`);
       }
+      if (!sameSite(req)) throw new ApiError(403, "Requests must come from this site.");
       const viewer = await viewerFor(req, res);
       if (!viewer) throw new ApiError(401, "Sign in first.");
       const allowed = need === "owner" ? isOwner(viewer.role) : canUpload(viewer.role);
@@ -35,6 +36,21 @@ export function journalismRoute(methods, need, handler) {
   };
 }
 
+// Belt and braces for CSRF on top of the SameSite session cookie: browsers send Sec-Fetch-Site
+// and (for cross-origin requests) Origin, and both must agree the call came from this site.
+function sameSite(req) {
+  const fetchSite = req.headers["sec-fetch-site"];
+  if (fetchSite && fetchSite !== "same-origin" && fetchSite !== "none") return false;
+  const origin = req.headers.origin;
+  if (!origin) return true;
+  const host = req.headers["x-forwarded-host"] || req.headers.host;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
 /** The public page is static; rebuild it after every change so visitors see it right away. */
 export async function refreshPublicPage(res) {
   try {
@@ -44,7 +60,7 @@ export async function refreshPublicPage(res) {
   }
 }
 
-/** A trimmed string field from a JSON body, within a length limit. */
+/** A trimmed string field from a JSON body, within a length limit. Line breaks are kept; runs of spaces are not. */
 export function textField(body, name, { max, required = false, label = name }) {
   const raw = body?.[name];
   if (raw === undefined || raw === null) {
@@ -52,7 +68,7 @@ export function textField(body, name, { max, required = false, label = name }) {
     return "";
   }
   if (typeof raw !== "string") throw new ApiError(400, `The ${label} must be text.`);
-  const value = raw.replace(/\s+/g, " ").trim();
+  const value = raw.replace(/\r\n?/g, "\n").replace(/[^\S\n]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
   if (required && !value) throw new ApiError(400, `Add a ${label}.`);
   if (value.length > max) throw new ApiError(400, `Keep the ${label} under ${max} characters.`);
   return value;

@@ -63,10 +63,23 @@ export class FileCheckError extends Error {}
  * Confirms that a URL the browser sent back after an upload really is a file in our Blob
  * store, under our folder, of an allowed type and size. Returns the file record to store.
  */
+// Our store's public hostname, from the read-write token ("vercel_blob_rw_<storeId>_<secret>").
+function ourStoreHost() {
+  const id = (process.env.BLOB_READ_WRITE_TOKEN || "").split("_")[3];
+  return id ? `${id.toLowerCase()}.public.blob.vercel-storage.com` : null;
+}
+
 export async function verifyUploadedFile(url, originalName) {
-  if (typeof url !== "string" || !/^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//.test(url)) {
-    throw new FileCheckError("That upload didn't come from our file store.");
+  let host = null;
+  try {
+    const parsed = new URL(String(url));
+    if (parsed.protocol === "https:") host = parsed.host;
+  } catch {
+    host = null;
   }
+  const expected = ourStoreHost();
+  const ours = expected ? host === expected : /^[a-z0-9-]+\.public\.blob\.vercel-storage\.com$/.test(host || "");
+  if (!ours) throw new FileCheckError("That upload didn't come from our file store.");
   let meta;
   try {
     meta = await head(url);

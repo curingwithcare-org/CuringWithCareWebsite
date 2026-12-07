@@ -14,7 +14,9 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self' https://vercel.com/api/blob https://*.blob.vercel-storage.com${isDev ? " ws:" : ""}`,
+  // The trailing slash matters: a CSP path without one must match exactly, and the Blob client
+  // calls /api/blob/ and /api/blob/mpu. Files themselves are opened by navigation, not fetch.
+  `connect-src 'self' https://vercel.com/api/blob/${isDev ? " ws:" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
