@@ -48,11 +48,12 @@ const slugs = new Set();
 let todos = 0;
 for (const event of events) {
   const where = `events: "${event.title || event.slug || "?"}"`;
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(event.slug || "")) fail(`${where}: "slug" must be lowercase words joined by dashes`);
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(event.slug || "")) fail(`${where}: "slug" (the photo folder name) must be lowercase words joined by dashes`);
   if (slugs.has(event.slug)) fail(`${where}: slug "${event.slug}" is used twice`);
   slugs.add(event.slug);
   if (!isText(event.title)) fail(`${where}: missing "title"`);
-  if (event.branch !== null && !regionNames.has(event.branch)) {
+  if (event.branch === undefined) fail(`${where}: missing "branch" (use the branch name from data/chapters.js, or null)`);
+  else if (event.branch !== null && !regionNames.has(event.branch)) {
     fail(`${where}: branch "${event.branch}" is not a branch in data/chapters.js (use the exact name, or null)`);
   }
   if (event.year !== null && !(Number.isInteger(event.year) && event.year >= 2000 && event.year <= 2100)) fail(`${where}: "year" must be a four-digit year or null`);
@@ -64,19 +65,23 @@ for (const event of events) {
   }
   if (event.photos.length === 0) warn(`${where}: has no photos`);
   for (const photo of event.photos) {
+    if (!photo || typeof photo !== "object") {
+      fail(`${where}: each photo must look like { src, width, height }`);
+      continue;
+    }
     if (typeof photo.src !== "string" || !photo.src.startsWith(`/events/${event.slug}/`)) {
       fail(`${where}: photo "${photo.src}" should live under /events/${event.slug}/`);
     } else if (!existsSync(path.join(root, "public", photo.src))) {
       fail(`${where}: photo file public${photo.src} does not exist`);
     }
     if (!(Number.isInteger(photo.width) && photo.width > 0 && Number.isInteger(photo.height) && photo.height > 0)) fail(`${where}: photo "${photo.src}" needs a width and height in pixels`);
-    else if (Math.max(photo.width, photo.height) > 1400) warn(`${where}: photo "${photo.src}" is wider than 1400px; resize it so pages stay fast`);
+    else if (Math.max(photo.width, photo.height) > 1400) warn(`${where}: photo "${photo.src}" has a side over 1400px; resize it so pages stay fast`);
   }
 }
 if (todos) warn(`events: ${todos} description${todos === 1 ? "" : "s"} still carry a [TODO: ...] note (hidden on the site until replaced)`);
 
 /* -------------------------------------------------------------- report */
-const chapterCount = chapters.reduce((n, r) => n + r.chapters.length, 0);
+const chapterCount = chapters.reduce((n, r) => n + (r.chapters || []).length, 0);
 const withBranch = events.filter((e) => e.branch !== null).length;
 console.log(`Checked ${chapterCount} chapters in ${chapters.length} branches and ${events.length} events (${withBranch} tied to a branch).`);
 for (const w of warnings) console.log(`  warning: ${w}`);
