@@ -74,11 +74,6 @@ export default function Footer() {
                   <FooterLink item={item} />
                 </li>
               ))}
-              {site.blogEnabled && (
-                <li>
-                  <FooterLink item={{ label: "Blog", href: site.blogUrl, external: true }} />
-                </li>
-              )}
             </ul>
           </nav>
 
