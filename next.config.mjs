@@ -44,6 +44,9 @@ const nextConfig = {
     return [
       // The 2025 Cancer Awareness & Action Challenge page now lives on the Research hub.
       { source: "/caac", destination: "/research", permanent: true },
+      // Branch pages removed when their last chapter closed (Dec 2026).
+      { source: "/branches/robbinsville", destination: "/branches", permanent: false },
+      { source: "/branches/roanoke", destination: "/branches", permanent: false },
     ];
   },
   images: {

@@ -3,6 +3,7 @@
 // To update: edit this file only. Do not add emails or phone numbers.
 // The website reads this file directly (see src/utils/chapters.js), so edits here go live on the next deploy.
 // Confirmed with Director of Chapters (Isha V), 9/27/26. Upper St. Clair confirmed as new.
+// 12/7/26: removed Robbinsville HS, Hunterdon Central Regional HS, Archmere Academy and Roanoke HS (reported closed).
 
 const chapters = [
   {
@@ -64,7 +65,6 @@ const chapters = [
     region: "Greater Philadelphia Region",
     chapters: [
       { school: "Downingtown STEM Academy", state: "PA", heads: ["Shruthi Karri", "Snigdha Palnati"] },
-      { school: "Archmere Academy", state: "DE", heads: ["Harlow Falone", "Caroline Wenger"], isNew: true },
     ],
   },
   {
@@ -80,19 +80,6 @@ const chapters = [
       { school: "Seneca Valley High School", state: "PA", heads: ["Soumil Mohanty"] },
       { school: "South Fayette High School", state: "PA", heads: ["Shrita Machineni"] },
       { school: "Upper St. Clair High School", state: "PA", heads: ["Aanya Agrawal", "Aadhya Agrawal"], isNew: true },
-    ],
-  },
-  {
-    region: "Roanoke, VA",
-    chapters: [
-      { school: "Roanoke High School", state: "VA", heads: ["Misri Karia"] },
-    ],
-  },
-  {
-    region: "New Jersey",
-    chapters: [
-      { school: "Hunterdon Central Regional High School", state: "NJ", heads: ["Ritika Vasanth"], isNew: true },
-      { school: "Robbinsville High School", state: "NJ", heads: ["Sathvika Cheedella", "Anika Tripathi"] },
     ],
   },
   {
