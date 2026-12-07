@@ -75,8 +75,8 @@ export default function Home({ stats, countries, recent }) {
           <p className="text-eyebrow text-care-200">A student-run 501(c)(3) nonprofit</p>
           <h1 className="font-display text-h1 mt-4 max-w-2xl font-semibold">Students taking on cancer, one school at a time.</h1>
           <p className="text-lead mt-4 max-w-lg text-care-100 lg:text-lg">
-            High schoolers start CARE chapters at their own schools, then raise awareness, fund research and show up for patients
-            in their own communities. {stats.chapters} chapters and counting, across {stats.countries} countries.
+            High schoolers start CARE chapters at their own schools, then raise awareness, support research and show up for
+            patients in their communities. {stats.chapters} chapters and counting, across {stats.countries} countries.
           </p>
           <div className="mt-6 flex flex-wrap gap-3 lg:mt-7">
             <Button href="/start-a-branch" variant="inverse" size="lg" icon="arrow-right">
