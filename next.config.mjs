@@ -1,7 +1,10 @@
 const isDev = process.env.NODE_ENV !== "production";
 
-// The site is fully static and loads nothing from other domains, so the policy only allows
-// its own files. Static pages can't carry nonces, and Next writes a per-build inline bootstrap
+// The pages load nothing from other domains, so the policy mostly allows only the site's own
+// files. The two exceptions are for the Journalism uploads: the browser sends files straight
+// to Vercel Blob's API at vercel.com/api/blob (connect-src), and signing in with Google is a plain redirect, which CSP
+// does not restrict.
+// Static pages can't carry nonces, and Next writes a per-build inline bootstrap
 // script into each page, so inline scripts are allowed (Next's documented setup for static
 // sites). Dev mode also needs eval for fast refresh.
 const scriptSrc = `'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`;
@@ -11,7 +14,7 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  `connect-src 'self'${isDev ? " ws:" : ""}`,
+  `connect-src 'self' https://vercel.com/api/blob https://*.blob.vercel-storage.com${isDev ? " ws:" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -30,6 +33,9 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // Pages Router server code leaves node_modules unbundled, and Auth.js's ESM build imports
+  // "next/server" in a way plain Node cannot resolve. Bundling it makes Next resolve that import.
+  transpilePackages: ["next-auth"],
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
@@ -44,6 +50,9 @@ const nextConfig = {
     return [
       // The 2025 Cancer Awareness & Action Challenge page now lives on the Research hub.
       { source: "/caac", destination: "/research", permanent: true },
+      // The old Ghost blog (blog.curingwithcare.org) is gone; anything that still says /blog lands on Journalism.
+      { source: "/blog", destination: "/journalism", permanent: true },
+      { source: "/blog/:path*", destination: "/journalism", permanent: true },
     ];
   },
   images: {

@@ -1,0 +1,3 @@
+{
+  "crons": [{ "path": "/api/journalism/keepalive", "schedule": "0 13 * * *" }]
+}
