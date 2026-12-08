@@ -100,7 +100,7 @@ Anyone else who signs in sees "You don't have upload access. Ask the Director of
    - `https://curingwithcare.org/api/auth/callback/google`
    - `https://www.curingwithcare.org/api/auth/callback/google`
    - `https://curing-with-care-website-hazel.vercel.app/api/auth/callback/google`
-   - one per preview branch you want to test on, for example `https://curing-with-care-website-git-feature-journalism-uploads-curing-with-care.vercel.app/api/auth/callback/google`
+   - one per preview branch you want to test on. Vercel shortens long branch aliases, so read the real one off a finished preview (`vercel inspect <deployment url>` lists it under *Aliases*); for this branch it is `https://curing-with-care-website-git-feature-jo-7006c4-curing-with-care.vercel.app/api/auth/callback/google`
 
    Copy the client ID and secret into `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`.
 2. **Blob store.** In Vercel, *Storage → Create Database → Blob*. Name it `journalism-files`, set access to **Public**, tick **Add a read-write token environment variable**, and when connecting it to the project include **Development** as well as Production and Preview. That adds `BLOB_READ_WRITE_TOKEN`. (It is not added automatically if you skip that box.)
