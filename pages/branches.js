@@ -142,7 +142,7 @@ export default function Branches({ regions, stats, chapters }) {
         <Container>
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <SectionHeading eyebrow="Every chapter" title="Find your school." lead="Pick a chapter to see where it is, who runs it and what it has done lately." />
-            <p className="shrink-0 text-sm text-muted">{chapters.length} chapters, A to Z</p>
+            <p className="shrink-0 text-sm text-muted">A to Z</p>
           </div>
           <div className="mt-8">
             <ChapterLogoGrid chapters={chapters} />

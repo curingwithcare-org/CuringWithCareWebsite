@@ -107,7 +107,7 @@ function ChapterDetails({ chapter, onClose }) {
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="-mr-2 -mt-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-paper-2"
+          className="-mr-2 -mt-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink-2 hover:bg-paper-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-care-700"
         >
           <Icon name="x" size={20} />
         </button>
