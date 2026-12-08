@@ -141,7 +141,7 @@ export default function Branches({ regions, stats, chapters }) {
       <Section tone="white" size="tight" id="chapters" className="scroll-mt-20">
         <Container>
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-            <SectionHeading eyebrow="Every chapter" title="Find your school." lead="Tap a chapter to see where it is, who runs it and what it has done lately." />
+            <SectionHeading eyebrow="Every chapter" title="Find your school." lead="Pick a chapter to see where it is, who runs it and what it has done lately." />
             <p className="shrink-0 text-sm text-muted">{chapters.length} chapters, A to Z</p>
           </div>
           <div className="mt-8">

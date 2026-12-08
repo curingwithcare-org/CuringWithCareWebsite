@@ -62,7 +62,7 @@ export default function ChapterLogoGrid({ chapters }) {
         onClose={close}
         onClick={(e) => e.target === e.currentTarget && close()}
         aria-labelledby="chapter-dialog-title"
-        className="m-auto w-[min(92vw,32rem)] rounded-band bg-white p-0 text-ink shadow-card backdrop:bg-care-900/60"
+        className="m-auto max-h-[90svh] w-[min(92vw,32rem)] overflow-y-auto rounded-band bg-white p-0 text-ink shadow-card backdrop:bg-care-900/60"
       >
         {active && <ChapterDetails chapter={active} onClose={close} />}
       </dialog>
@@ -146,7 +146,7 @@ function ChapterDetails({ chapter, onClose }) {
           </Button>
         )}
         <Button href="/start-a-branch#join" variant="ghost">
-          Join this chapter
+          Join a chapter
         </Button>
       </div>
     </div>
