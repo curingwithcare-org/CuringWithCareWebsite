@@ -4,7 +4,7 @@ Status: proposal, nothing built yet. Owner: Director of Technology.
 
 ## The problem
 
-The CARE shared Drive collects files from dozens of chapter heads, directors and
+The CARE Drive folder collects files from dozens of chapter heads, directors and
 interns: meeting notes, event photos, flyers, spreadsheets, forms. Most land in the
 root or in someone's personal "CARE stuff" folder and are never filed. Finding last
 year's Pink Out flyer means asking around.
@@ -39,8 +39,8 @@ If it proves useful, a scheduled run can come later.
 ## Access and scopes
 
 - Authenticate as a **person**, not a service account: OAuth with the
-  `curingwithcare@gmail.com` Workspace account (or a director's account that has edit
-  access to the shared Drive). A service account would need Drive sharing to be
+  `curingwithcare@gmail.com` account (or a director's account that has edit access to
+  the CARE folder). A service account would need Drive sharing to be
   reorganised and would own moved files in odd ways.
 - Scopes, smallest first:
   - `https://www.googleapis.com/auth/drive.metadata.readonly` for the dry run (lists
@@ -56,10 +56,23 @@ If it proves useful, a scheduled run can come later.
   repo. Add that path to the README's handoff notes so a new director knows to create
   their own.
 
+## Which Drive
+
+`curingwithcare@gmail.com` is a consumer Google account, and consumer accounts cannot
+create Shared Drives (those need Google Workspace, which CARE could get at no cost
+through Google Workspace for Nonprofits). So the plan assumes a regular **My Drive
+folder** named `CARE`, owned by `curingwithcare@gmail.com` and shared with the board
+with edit access. Everything below is relative to that folder.
+
+If CARE later moves to Workspace and a Shared Drive, the rules and layout stay the
+same; the only code change is passing `supportsAllDrives=true` (and
+`includeItemsFromAllDrives=true` on list calls) to every Drive API request. Those
+flags are not needed, and should not be added, while the files live in My Drive.
+
 ## Folder layout the sorter files into
 
 ```
-CARE Shared Drive/
+CARE/                     <- My Drive folder, shared with the board
   00 Inbox/                 <- watched. Anything dropped here gets sorted.
   01 Branches/<Branch name>/<School>/      events, photos, chapter paperwork
   02 Events/<Year>/<Event slug>/           photos and flyers for one event
@@ -128,10 +141,14 @@ that run id and reverses each move.
 
 1. In the Google Cloud project owned by `curingwithcare@gmail.com`, enable the Drive
    API and Sheets API, create an OAuth client of type **Desktop app**, download the
-   client JSON to `~/.care-drive-sorter/client.json`. Add the director's account as a
-   test user while the consent screen is in testing, or publish it In production like
-   the Journalism client.
-2. Create the folder skeleton above in the shared Drive (the sorter can also create it
+   client JSON to `~/.care-drive-sorter/client.json`. Set the OAuth consent screen's
+   publishing status to **In production**, as the Journalism client is. Do not leave
+   it in Testing: Google expires the refresh tokens of a Testing-mode app after 7
+   days, so the sorter would ask for consent again every week. Because the `drive`
+   scope is restricted and the app is unverified, Google shows an "unverified app"
+   warning on the consent screen; click Advanced and continue. That is acceptable for
+   an internal tool used by a few directors, and verification is not worth pursuing.
+2. Create the folder skeleton above inside the CARE folder (the sorter can also create it
    from `--init`, after a dry run shows the list).
 3. Create the log sheet `CARE Drive sorter log` and put its id in `rules.json`.
 4. `npm install googleapis` inside `scripts/drive-sorter/` (its own `package.json`, so
