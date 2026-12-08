@@ -56,7 +56,7 @@ for (const event of events) {
   else if (event.branch !== null && !regionNames.has(event.branch)) {
     fail(`${where}: branch "${event.branch}" is not a branch in data/chapters.js (use the exact name, or null)`);
   }
-  if (event.year !== null && !(Number.isInteger(event.year) && event.year >= 2000 && event.year <= 2100)) fail(`${where}: "year" must be a four-digit year or null`);
+  if (event.year != null && !(Number.isInteger(event.year) && event.year >= 2000 && event.year <= 2100)) fail(`${where}: "year" must be a four-digit year, null or left out`);
   if (event.description !== undefined && typeof event.description !== "string") fail(`${where}: "description" must be text`);
   if (/\[TODO:/.test(event.description || "")) todos += 1;
   if (!Array.isArray(event.photos)) {

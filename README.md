@@ -65,7 +65,7 @@ REVAMP_PROGRESS.md    Design decisions, verification results and open items from
 - `branch` groups and filters events on `/events`; `?branch=<slug>` preselects a tab. Events also appear on `/branches/<slug>` when the branch has a slug in `BRANCH_SLUGS` (`src/utils/chapters.js`). Events with `branch: null` show under "Across CARE".
 - If a branch is removed from `data/chapters.js`, change its events to the nearest remaining branch or `null`, or the check below fails.
 - A `[TODO: ...]` note inside `description` is hidden on the site, so you can leave a reminder for yourself; a description that is only a note shows nothing.
-- `npm run check` (also run automatically before every build) fails with a plain message if a slug is reused or badly formed, a branch name has a typo, a year is not a four-digit year, a photo file is missing or has no size, a chapter logo file is missing, or the chapter list contains an email address or phone number. It warns about photos with a side over 1400px and about `[TODO]` notes.
+- `npm run check` (also run automatically before every build) fails with a plain message if a slug is reused or badly formed, a branch name has a typo, a year is not a four-digit year, a photo file is missing or has no size, or the chapter list contains an email address or phone number. (Once PR 18 adds chapter logos, it also fails when a logo file is missing.) It warns about photos with a side over 1400px and about `[TODO]` notes.
 
 **Team.** Edit `data/team.js`. Headshots go in `public/team/`. Each person has a `category`: `board` shows a photo card with position and bio, `research` and `journalism` show name lists, and `intern` shows a round photo with a school. Board members appear in file order; the others alphabetically.
 
