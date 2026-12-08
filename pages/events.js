@@ -8,6 +8,7 @@ import PhotoLightbox, { useLightbox } from "../src/shared/components/PhotoLightb
 import { Container, Section } from "../src/shared/components/Section";
 import { allEvents, eventFilters } from "../src/utils/events";
 import photos from "../src/shared/photos";
+import { site } from "../src/shared/site";
 
 export async function getStaticProps() {
   return { props: { events: allEvents(), filters: eventFilters() } };
@@ -55,6 +56,13 @@ export default function Events({ events, filters }) {
               <p className="text-lead mt-6 max-w-2xl text-ink-2">
                 Every event here was planned and run by students: games, drives, visits, fundraisers and talks. Pick a branch to see
                 its events, or scroll through all of them.
+              </p>
+              <p className="mt-6 max-w-2xl text-[0.9375rem] text-muted">
+                Ran an event this year? Send a few photos and a line about it to{" "}
+                <a href={`mailto:${site.email}?subject=Event photos`} className="font-medium text-care-700 underline-offset-4 hover:underline">
+                  {site.email}
+                </a>{" "}
+                and it will be added here.
               </p>
             </div>
             <div className="relative aspect-[4/3] overflow-hidden rounded-band lg:col-span-5">
