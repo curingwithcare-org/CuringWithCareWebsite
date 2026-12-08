@@ -5,15 +5,33 @@ import Button from "../src/shared/components/Button";
 import Icon from "../src/shared/components/Icon";
 import Reveal from "../src/shared/components/Reveal";
 import CtaBand from "../src/shared/components/CtaBand";
+import ChapterLogoGrid from "../src/shared/components/ChapterLogoGrid";
 import { Container, Section, SectionHeading } from "../src/shared/components/Section";
 import { allRegions, chapterStats } from "../src/utils/chapters";
+import { eventFilters, eventsForBranch } from "../src/utils/events";
 import photos from "../src/shared/photos";
 
 const countryOrder = ["United States", "Canada", "India", "United Arab Emirates"];
 const slugify = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 
 export async function getStaticProps() {
-  return { props: { regions: allRegions(), stats: chapterStats() } };
+  const regions = allRegions();
+  const filterSlugs = Object.fromEntries(eventFilters().map((f) => [f.name, f.slug]));
+  // One flat, A-to-Z list for the logo grid, with the three newest events of each chapter's branch.
+  const chapters = regions
+    .flatMap((region) =>
+      region.chapters.map((chapter) => ({
+        ...chapter,
+        region: region.region,
+        slug: region.slug,
+        eventsSlug: filterSlugs[region.region] || "all-chapters",
+        events: eventsForBranch(region.region)
+          .slice(0, 3)
+          .map((e) => ({ slug: e.slug, title: e.title, year: e.year })),
+      }))
+    )
+    .sort((a, b) => a.school.localeCompare(b.school, "en", { sensitivity: "base" }));
+  return { props: { regions, stats: chapterStats(), chapters } };
 }
 
 function NewBadge() {
@@ -68,7 +86,7 @@ function RegionCard({ region, delay }) {
   );
 }
 
-export default function Branches({ regions, stats }) {
+export default function Branches({ regions, stats, chapters }) {
   const groups = countryOrder.map((country) => ({ country, regions: regions.filter((r) => r.country === country) })).filter((g) => g.regions.length);
 
   return (
@@ -117,6 +135,18 @@ export default function Branches({ regions, stats }) {
               </a>
             ))}
           </nav>
+        </Container>
+      </Section>
+
+      <Section tone="white" size="tight" id="chapters" className="scroll-mt-20">
+        <Container>
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <SectionHeading eyebrow="Every chapter" title="Find your school." lead="Tap a chapter to see where it is, who runs it and what it has done lately." />
+            <p className="shrink-0 text-sm text-muted">{chapters.length} chapters, A to Z</p>
+          </div>
+          <div className="mt-8">
+            <ChapterLogoGrid chapters={chapters} />
+          </div>
         </Container>
       </Section>
 

@@ -53,6 +53,7 @@ const regions = chapterList
         state: chapter.state,
         heads: chapter.heads || [],
         is_new: Boolean(chapter.isNew),
+        logo: chapter.logo || null,
         note: chapter.note || null,
       }))
       .sort((a, b) => byName(a.school, b.school)),

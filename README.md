@@ -41,7 +41,7 @@ REVAMP_PROGRESS.md    Design decisions, verification results and open items from
 
 ## Updating content
 
-**Chapters.** Edit `data/chapters.js`. Each entry is a branch (a city or region) with its schools and chapter heads. Mark a new chapter with `isNew: true`. The chapter, branch and country counts on the home and about pages are computed from this file. To give a new region a page at `/branches/<slug>`, add its slug to `BRANCH_SLUGS` in `src/utils/chapters.js`.
+**Chapters.** Edit `data/chapters.js`. Each entry is a branch (a city or region) with its schools and chapter heads. Mark a new chapter with `isNew: true`. The chapter, branch and country counts on the home and about pages are computed from this file. To give a new region a page at `/branches/<slug>`, add its slug to `BRANCH_SLUGS` in `src/utils/chapters.js`. To show a school's logo in the chapter grid on the Branches page, save a square PNG in `public/chapters/` and add `logo: "/chapters/<file>.png"` to that chapter; chapters without one show the CARE logo.
 
 **Events.** Put the photos in a new folder under `public/events/<slug>/` as JPEGs no wider than 1400px, named `1.jpg`, `2.jpg` and so on. Then add an entry at the top of `data/events.js` with the title, the branch name exactly as it appears in `data/chapters.js` (or `null`), the year, a sentence of description, and a `photos` list with each file's width and height. Events appear on the Events page, on their branch's page, and the three newest on the home page.
 
