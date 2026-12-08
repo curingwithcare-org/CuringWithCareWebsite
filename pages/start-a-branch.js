@@ -65,7 +65,7 @@ export default function StartABranch({ stats }) {
       <SiteHead
         title="Start a Branch"
         path="/start-a-branch"
-        description={`Start a Curing with Care chapter at your high school. ${stats.chapters} students have already done it in ${stats.countries} countries. Here is what it takes and how to apply.`}
+        description={`Start a Curing with Care chapter at your high school. Students have already started ${stats.chapters} chapters in ${stats.countries} countries. Here is what it takes and how to apply.`}
       />
 
       <section className="bg-paper">
