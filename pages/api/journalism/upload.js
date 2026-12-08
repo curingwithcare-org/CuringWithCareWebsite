@@ -8,6 +8,14 @@ import { BLOB_PREFIX, FILE_KINDS, MAX_FILE_BYTES, NO_ACCESS_MESSAGE, TYPES_SENTE
 import { ApiError, journalismRoute } from "../../../src/server/api";
 import { canUpload, roleFor } from "../../../src/server/access";
 
+/** A refusal we chose to show the uploader. Any other error is logged and hidden. */
+class UploadRefused extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
+
 export default journalismRoute(["POST"], "upload", async (req, res, viewer) => {
   if (!req.body || typeof req.body !== "object") throw new ApiError(400, "Send JSON.");
   // Check the path ourselves first, so a wrong file type gets a plain answer even before the
@@ -24,10 +32,10 @@ export default journalismRoute(["POST"], "upload", async (req, res, viewer) => {
       onBeforeGenerateToken: async (pathname) => {
         // journalismRoute already turned non-uploaders away; check again here so the token
         // handler never depends on the wrapper staying in front of it.
-        if (!canUpload(await roleFor(viewer.email))) throw new Error(NO_ACCESS_MESSAGE);
+        if (!canUpload(await roleFor(viewer.email))) throw new UploadRefused(403, NO_ACCESS_MESSAGE);
         const kind = kindForName(pathname);
         if (!pathname.startsWith(BLOB_PREFIX) || !isAllowedBlobPath(pathname) || !kind) {
-          throw new Error(`That file type isn't allowed. Upload ${TYPES_SENTENCE}.`);
+          throw new UploadRefused(400, `That file type isn't allowed. Upload ${TYPES_SENTENCE}.`);
         }
         return {
           allowedContentTypes: [FILE_KINDS[kind].mime],
@@ -42,7 +50,9 @@ export default journalismRoute(["POST"], "upload", async (req, res, viewer) => {
       // which also works on localhost where Vercel cannot call us back.
     });
   } catch (err) {
-    throw new ApiError(400, err.message || "The upload could not start.");
+    if (err instanceof UploadRefused) throw new ApiError(err.status, err.message);
+    console.error("Journalism upload token failed:", err);
+    throw new ApiError(500, "Upload failed, try again.");
   }
   res.status(200).json(result);
 });

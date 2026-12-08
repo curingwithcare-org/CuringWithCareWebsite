@@ -37,6 +37,12 @@ export default journalismRoute(["PATCH", "DELETE"], "upload", async (req, res, v
     }
   }
 
+  // An edit that overlaps a delete must not bring the post back: check it still exists right
+  // before writing. A fresh upload that has nowhere to go is removed so it does not linger.
+  if (!(await getPost(id))) {
+    if (replaced) await deleteFile(next.file.url);
+    throw new ApiError(404, "That post no longer exists.");
+  }
   await savePost(next);
   if (replaced) await deleteFile(replaced);
   await refreshPublicPage(res);

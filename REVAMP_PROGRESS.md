@@ -35,7 +35,7 @@ Chapters: edit `data/chapters.js`. Photos: add a resized JPEG to `src/photos/` a
 
 Answered on 2026-10-08: members (900+) and raised ($30k+) confirmed; the events table has no date column; the single Google Form stays for Start a Branch and Join; `/caac` now redirects to `/research` (its summary lives on the Research hub); the nav label stays "Branches"; `public/images/people/` deleted; Hyderabad has a page at `/branches/hyderabad` built from `data/chapters.js` (a Supabase `branches` row with slug `hyderabad` will add its photo and description later).
 
-On 2026-10-08 the Director chose to drop Supabase entirely so nothing depends on anyone else's account. Events, team members and photos now live in the repo (`data/events.js`, `data/team.js`, `public/events/`, `public/team/`), imported from the original photo library in git history by `scripts/import-photos.mjs`. The site is fully static and needs no environment variables. Event titles were inferred from folder names; descriptions, branches and years marked `[TODO]` need confirming, and team entries need last names, positions and bios.
+On 2026-10-08 the Director chose to drop Supabase entirely so nothing depends on anyone else's account. Events, team members and photos now live in the repo (`data/events.js`, `data/team.js`, `public/events/`, `public/team/`), imported from the original photo library in git history by `scripts/import-photos.mjs`. Every page is static and needs no environment variables, except the Journalism pages (PR 15), which need the Google sign-in, Blob and Redis values listed in the README. Event titles were inferred from folder names; descriptions, branches and years marked `[TODO]` need confirming, and team entries need last names, positions and bios.
 
 Still open:
 
