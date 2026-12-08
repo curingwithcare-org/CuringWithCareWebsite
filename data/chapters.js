@@ -64,7 +64,7 @@ const chapters = [
   {
     region: "Greater Philadelphia Region",
     chapters: [
-      { school: "Downingtown STEM Academy", state: "PA", heads: ["Shruthi Karri", "Snigdha Palnati"] },
+      { school: "Downingtown Community Chapter", state: "PA", heads: ["Shruthi Karri", "Snigdha Palnati"], note: "Not affiliated with a school" },
     ],
   },
   {
