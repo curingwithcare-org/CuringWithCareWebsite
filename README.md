@@ -91,7 +91,9 @@ Anyone else who signs in sees "You don't have upload access. Ask the Director of
 
 **If a post won't upload.** The form says why (wrong type, over 15 MB, or no access). If it says the upload couldn't start, the person's email was probably removed from the list; check `/journalism/access`.
 
-**Unused files.** If someone uploads a file and closes the tab before saving, the file stays in storage. The same happens if deleting a post succeeds but removing its file from storage fails (the post is still taken down; the file is logged and left behind). "Remove unused files" on `/journalism/access` deletes anything over an hour old that no post uses.
+**Pictures on the cards.** PNG and JPG posts show the image itself, sized down. For a PDF the browser draws the first page when the file is picked (pdf.js, bundled with the site, no CDN) and uploads it with the post as a small JPEG under `journalism/thumbs/`; its URL is stored on the post as `thumbnail`. The server checks thumbnails the same way as files: our store, that folder, JPEG only, at most 400 KB. Word files show an icon. A post whose preview could not be drawn, or that predates thumbnails, shows the PDF icon.
+
+**Unused files.** If someone uploads a file and closes the tab before saving, the file (and a PDF's thumbnail) stays in storage. The same happens if deleting a post succeeds but removing its files from storage fails (the post is still taken down; the file is logged and left behind). "Remove unused files" on `/journalism/access` deletes anything over an hour old in either folder that no post uses.
 
 ### One-time setup (Director of Technology)
 

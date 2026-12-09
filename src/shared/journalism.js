@@ -8,6 +8,11 @@ export const MAX_FILE_LABEL = "15 MB";
 // Where files live inside the Blob store. The server refuses any other path.
 export const BLOB_PREFIX = "journalism/files/";
 
+// First-page thumbnails for PDFs, made in the browser at upload time. Small JPEGs only.
+export const THUMB_PREFIX = "journalism/thumbs/";
+export const MAX_THUMB_BYTES = 400 * 1024;
+export const THUMB_MIME = "image/jpeg";
+
 export const FILE_KINDS = {
   pdf: { label: "PDF", mime: "application/pdf", extensions: [".pdf"], inline: true, icon: "file-text" },
   docx: {
@@ -67,6 +72,23 @@ export function blobPathFor(fileName) {
 }
 
 export const isAllowedBlobPath = (pathname) => /^journalism\/files\/[a-z0-9][a-z0-9-]{0,59}(-[a-zA-Z0-9]+)?\.(pdf|docx|png|jpg)$/.test(pathname || "");
+
+/** The thumbnail path that goes with a file path: "journalism/files/x.pdf" -> "journalism/thumbs/x.jpg". */
+export function thumbPathFor(fileName) {
+  const filePath = blobPathFor(fileName);
+  if (!filePath) return null;
+  const base = filePath.slice(BLOB_PREFIX.length, filePath.lastIndexOf("."));
+  return `${THUMB_PREFIX}${base}.jpg`;
+}
+
+export const isAllowedThumbPath = (pathname) => /^journalism\/thumbs\/[a-z0-9][a-z0-9-]{0,59}(-[a-zA-Z0-9]+)?\.jpg$/.test(pathname || "");
+
+/** "file", "thumb" or null: which kind of upload a Blob pathname is. */
+export function blobPathKind(pathname) {
+  if (isAllowedBlobPath(pathname)) return "file";
+  if (isAllowedThumbPath(pathname)) return "thumb";
+  return null;
+}
 
 export function formatBytes(n) {
   if (!Number.isFinite(n)) return "";

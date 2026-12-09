@@ -21,6 +21,7 @@ export async function getStaticProps() {
     author: p.author || "",
     dateLabel: formatDate(p.createdAt),
     file: { name: p.file.name, kind: p.file.kind, size: p.file.size, url: p.file.url, downloadUrl: p.file.downloadUrl },
+    thumbnail: p.thumbnail?.url || null,
   }));
   return { props: { posts }, revalidate: 3600 };
 }

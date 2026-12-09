@@ -8,11 +8,19 @@ const isDev = process.env.NODE_ENV !== "production";
 // script into each page, so inline scripts are allowed (Next's documented setup for static
 // sites). Dev mode also needs eval for fast refresh.
 const scriptSrc = `'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`;
+// Our Blob store's public host, from the read-write token ("vercel_blob_rw_<storeId>_..."); any
+// Vercel Blob host when the token is not set (a local build without the store).
+const blobStoreId = (process.env.BLOB_READ_WRITE_TOKEN || "").split("_")[3];
+const blobHost = blobStoreId ? `https://${blobStoreId.toLowerCase()}.public.blob.vercel-storage.com` : "https://*.public.blob.vercel-storage.com";
 const contentSecurityPolicy = [
   "default-src 'self'",
   `script-src ${scriptSrc}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  // Card thumbnails and images come straight from the public Blob store; blob: and data: are
+  // the in-browser previews on the upload form.
+  `img-src 'self' data: blob: ${blobHost}`,
+  // pdf.js renders PDF thumbnails in a worker bundled with the site.
+  "worker-src 'self'",
   "font-src 'self'",
   // The trailing slash matters: a CSP path without one must match exactly, and the Blob client
   // calls /api/blob/ and /api/blob/mpu. Files themselves are opened by navigation, not fetch.

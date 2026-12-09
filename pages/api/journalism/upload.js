@@ -4,7 +4,7 @@
 // the type, size and folder, so a tampered browser cannot upload anything else.
 
 import { handleUpload } from "@vercel/blob/client";
-import { BLOB_PREFIX, FILE_KINDS, MAX_FILE_BYTES, NO_ACCESS_MESSAGE, TYPES_SENTENCE, isAllowedBlobPath, kindForName } from "../../../src/shared/journalism";
+import { FILE_KINDS, MAX_FILE_BYTES, MAX_THUMB_BYTES, NO_ACCESS_MESSAGE, THUMB_MIME, TYPES_SENTENCE, blobPathKind, kindForName } from "../../../src/shared/journalism";
 import { ApiError, journalismRoute } from "../../../src/server/api";
 import { canUpload, roleFor } from "../../../src/server/access";
 
@@ -21,7 +21,7 @@ export default journalismRoute(["POST"], "upload", async (req, res, viewer) => {
   // Check the path ourselves first, so a wrong file type gets a plain answer even before the
   // Blob SDK looks for its token.
   const requested = req.body.payload?.pathname;
-  if (req.body.type === "blob.generate-client-token" && (typeof requested !== "string" || !isAllowedBlobPath(requested))) {
+  if (req.body.type === "blob.generate-client-token" && (typeof requested !== "string" || !blobPathKind(requested))) {
     throw new ApiError(400, `That file type isn't allowed. Upload ${TYPES_SENTENCE}.`);
   }
   let result;
@@ -33,13 +33,16 @@ export default journalismRoute(["POST"], "upload", async (req, res, viewer) => {
         // journalismRoute already turned non-uploaders away; check again here so the token
         // handler never depends on the wrapper staying in front of it.
         if (!canUpload(await roleFor(viewer.email))) throw new UploadRefused(403, NO_ACCESS_MESSAGE);
+        const pathKind = blobPathKind(pathname);
         const kind = kindForName(pathname);
-        if (!pathname.startsWith(BLOB_PREFIX) || !isAllowedBlobPath(pathname) || !kind) {
+        if (!pathKind || (pathKind === "file" && !kind)) {
           throw new UploadRefused(400, `That file type isn't allowed. Upload ${TYPES_SENTENCE}.`);
         }
+        // A thumbnail is a small JPEG in its own folder; a file is one of the allowed kinds.
+        const limits = pathKind === "thumb" ? { types: [THUMB_MIME], max: MAX_THUMB_BYTES } : { types: [FILE_KINDS[kind].mime], max: MAX_FILE_BYTES };
         return {
-          allowedContentTypes: [FILE_KINDS[kind].mime],
-          maximumSizeInBytes: MAX_FILE_BYTES,
+          allowedContentTypes: limits.types,
+          maximumSizeInBytes: limits.max,
           addRandomSuffix: true,
           allowOverwrite: false,
           validUntil: Date.now() + 15 * 60 * 1000,

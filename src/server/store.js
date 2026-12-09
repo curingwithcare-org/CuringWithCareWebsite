@@ -4,7 +4,7 @@
 
 import { Redis } from "@upstash/redis";
 import { del, head, list } from "@vercel/blob";
-import { BLOB_PREFIX, FILE_KINDS, MAX_FILE_BYTES, kindForName, normalizeEmail } from "../shared/journalism";
+import { BLOB_PREFIX, FILE_KINDS, MAX_FILE_BYTES, MAX_THUMB_BYTES, THUMB_MIME, THUMB_PREFIX, kindForName, normalizeEmail } from "../shared/journalism";
 
 const POSTS_KEY = "journalism:posts"; // hash: post id -> post record
 const UPLOADERS_KEY = "journalism:uploaders"; // set of lowercase emails
@@ -69,7 +69,8 @@ function ourStoreHost() {
   return id ? `${id.toLowerCase()}.public.blob.vercel-storage.com` : null;
 }
 
-export async function verifyUploadedFile(url, originalName) {
+/** Blob metadata for a URL, after checking it points at our own store. */
+async function ourBlob(url) {
   let host = null;
   try {
     const parsed = new URL(String(url));
@@ -80,12 +81,15 @@ export async function verifyUploadedFile(url, originalName) {
   const expected = ourStoreHost();
   const ours = expected ? host === expected : /^[a-z0-9-]+\.public\.blob\.vercel-storage\.com$/.test(host || "");
   if (!ours) throw new FileCheckError("That upload didn't come from our file store.");
-  let meta;
   try {
-    meta = await head(url);
+    return await head(url);
   } catch {
     throw new FileCheckError("The uploaded file couldn't be found. Try uploading it again.");
   }
+}
+
+export async function verifyUploadedFile(url, originalName) {
+  const meta = await ourBlob(url);
   if (!meta.pathname.startsWith(BLOB_PREFIX)) throw new FileCheckError("That file is outside the journalism folder.");
   const kind = kindForName(meta.pathname);
   if (!kind || meta.contentType !== FILE_KINDS[kind].mime) throw new FileCheckError("That file type isn't allowed.");
@@ -99,6 +103,33 @@ export async function verifyUploadedFile(url, originalName) {
     contentType: meta.contentType,
     size: meta.size,
   };
+}
+
+/**
+ * Same checks for a first-page thumbnail: our store, the thumbnails folder, a JPEG, and
+ * small. Returns the thumbnail record to store on the post.
+ */
+export async function verifyThumbnail(url) {
+  const meta = await ourBlob(url);
+  if (!meta.pathname.startsWith(THUMB_PREFIX)) throw new FileCheckError("That thumbnail is outside the thumbnails folder.");
+  if (meta.contentType !== THUMB_MIME) throw new FileCheckError("Thumbnails must be JPEG images.");
+  if (meta.size > MAX_THUMB_BYTES) throw new FileCheckError("That thumbnail is too large.");
+  return { url: meta.url, pathname: meta.pathname, size: meta.size };
+}
+
+/**
+ * The verified thumbnail record for a PDF, or null. Only PDFs carry one; images are their own
+ * preview. A thumbnail another post already uses is refused, so deleting this post later can
+ * never take that one's picture away.
+ */
+export async function thumbnailFor(file, sent, postId = null) {
+  if (!sent || typeof sent !== "object" || typeof sent.url !== "string") return null;
+  if (file.kind !== "pdf") throw new FileCheckError("Only PDFs have a separate thumbnail.");
+  const thumbnail = await verifyThumbnail(sent.url);
+  if ((await listPosts()).some((p) => p.id !== postId && p.thumbnail?.url === thumbnail.url)) {
+    throw new FileCheckError("That thumbnail belongs to another post.");
+  }
+  return thumbnail;
 }
 
 const cleanFileName = (name) =>
@@ -118,23 +149,26 @@ export async function deleteFile(url) {
 }
 
 /**
- * Removes files in the journalism folder that no post points at, skipping anything uploaded
- * in the last hour (someone may be mid-way through the upload form). Returns counts.
+ * Removes files and thumbnails in the journalism folders that no post points at, skipping
+ * anything uploaded in the last hour (someone may be mid-way through the upload form).
+ * Returns counts.
  */
 export async function cleanupOrphanedFiles() {
-  const inUse = new Set((await listPosts()).map((p) => p.file?.url));
+  const inUse = new Set((await listPosts()).flatMap((p) => [p.file?.url, p.thumbnail?.url]).filter(Boolean));
   const cutoff = Date.now() - 60 * 60 * 1000;
-  let cursor;
   let scanned = 0;
   const orphans = [];
-  do {
-    const page = await list({ prefix: BLOB_PREFIX, cursor, limit: 1000 });
-    for (const blob of page.blobs) {
-      scanned += 1;
-      if (!inUse.has(blob.url) && new Date(blob.uploadedAt).getTime() < cutoff) orphans.push(blob.url);
-    }
-    cursor = page.hasMore ? page.cursor : undefined;
-  } while (cursor);
+  for (const prefix of [BLOB_PREFIX, THUMB_PREFIX]) {
+    let cursor;
+    do {
+      const page = await list({ prefix, cursor, limit: 1000 });
+      for (const blob of page.blobs) {
+        scanned += 1;
+        if (!inUse.has(blob.url) && new Date(blob.uploadedAt).getTime() < cutoff) orphans.push(blob.url);
+      }
+      cursor = page.hasMore ? page.cursor : undefined;
+    } while (cursor);
+  }
   if (orphans.length) await del(orphans);
   return { scanned, deleted: orphans.length };
 }
