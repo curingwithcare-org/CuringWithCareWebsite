@@ -8,7 +8,7 @@ const o = loadOrganizer({ EMAIL_MAP: { "chapterhead@example.com": "Branham High 
 const samples = [
   ["NA Pink Out photos 2026.zip"],
   ["DE Q2 check-in.docx"],
-  ["Downingtown East bake sale fundraiser flyer.pdf"],
+  ["Downingtown East bake sale fundraiser totals.xlsx"],
   ["Downingtown STEM meeting minutes 10-3"],
   ["design brief for the new website.pdf"],
   ["Final budget FY26.xlsx"],
@@ -20,7 +20,7 @@ const samples = [
   ["Seneca Valley roster 2026-27.csv"],
   ["Sponsorship deck template.pptx"],
   ["IMG_4521.HEIC", "chapterhead@example.com"],
-  ["Volunteer hours log.xlsx"],
+  ["Redmond Pink Out flyer.png"],
 ];
 
 const from = o.INBOX_NAME;

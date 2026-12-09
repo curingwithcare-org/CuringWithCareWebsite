@@ -41,14 +41,17 @@ function setupStructure(dryRun) {
   try {
     var root = getRootFolder_(ctx, true);
     var paths = buildFolderTree();
-    var created = 0, existed = 0;
+    var created = 0, existed = 0, links = 0;
     for (var i = 0; i < paths.length; i++) {
       if (overBudget_(ctx)) { ctx.stoppedBecause = 'time budget reached; run setupStructure again to finish'; break; }
       var r = ensurePath_(root, paths[i], ctx);
       if (r.created) created++; else existed++;
       ctx.lookedAt++;
+      if (BRANCH_UPDATES_SHEET_URL && isChapterRootPath(paths[i]) && ensureChapterLink_(r.folder, paths[i], ctx)) links++;
     }
     ctx.note = created + ' folder(s) ' + (dryRun ? 'would be ' : '') + 'created, ' + existed + ' already there';
+    if (BRANCH_UPDATES_SHEET_URL) ctx.note += ', ' + links + ' link(s) to the Branch-wide updates sheet ' + (dryRun ? 'would be ' : '') + 'added';
+    else ctx.note += '; BRANCH_UPDATES_SHEET_URL is empty, so no sheet links were added';
     say_(ctx, ctx.note);
   } finally {
     finishRun_(ctx);
@@ -394,6 +397,37 @@ function ensurePath_(root, path, ctx) {
   }
   ctx.folderCache[key] = parent;
   return { folder: parent, created: created };
+}
+
+/**
+ * Put a shortcut to the Branch-wide updates sheet (or, if the URL holds no file id, a small
+ * text file with the link) named LINK_FILE_NAME in a chapter folder. Returns true if one was
+ * created or would be created. Never duplicates: an existing file with that name is kept.
+ */
+function ensureChapterLink_(folder, path, ctx) {
+  var label = pathToString(path) + '/' + LINK_FILE_NAME;
+  if (folder) {
+    var existing = folder.getFilesByName(LINK_FILE_NAME);
+    if (existing.hasNext()) return false;
+  }
+  if (ctx.dryRun || !folder) {
+    say_(ctx, 'WOULD ADD link ' + label);
+    logRow_(ctx, 'file', null, folder, null, 'setup link', 'would create', BRANCH_UPDATES_SHEET_URL, { name: label });
+    return true;
+  }
+  var targetId = driveIdFromUrl(BRANCH_UPDATES_SHEET_URL);
+  var file;
+  if (targetId && typeof Drive !== 'undefined' && Drive.Files) {
+    var meta = Drive.Files.create({ name: LINK_FILE_NAME, mimeType: SHORTCUT_MIME, parents: [folder.getId()], shortcutDetails: { targetId: targetId } });
+    file = DriveApp.getFileById(meta.id);
+  } else if (targetId) {
+    file = folder.createShortcut(targetId).setName(LINK_FILE_NAME);
+  } else {
+    file = folder.createFile(LINK_FILE_NAME + '.txt', 'Meetings, events and fundraisers are logged in the Branch-wide updates sheet:\n' + BRANCH_UPDATES_SHEET_URL + '\n', MimeType.PLAIN_TEXT);
+  }
+  logRow_(ctx, 'file', file, folder, null, 'setup link', 'created', BRANCH_UPDATES_SHEET_URL);
+  say_(ctx, 'ADDED link ' + label);
+  return true;
 }
 
 function logFolderCreated_(ctx, folder, parent) {

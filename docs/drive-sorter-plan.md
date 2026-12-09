@@ -20,8 +20,11 @@ asking around.
 
 1. **A fresh structure, by owner.** Top level: `Departments`, `Branches & Chapters`,
    `Miscellaneous`, plus `00 Inbox` and `_Unsorted`. Each department gets Meeting Notes,
-   Projects, Templates, Archive. Each chapter gets Meetings & Attendance, Events & Photos,
-   Fundraisers, Quarterly Check-ins, Paperwork. Miscellaneous gets Brand & Logos, Org
+   Projects, Templates, Archive. Each chapter gets only Photos & Flyers and Paperwork,
+   because the Director of Chapters already logs meetings, events and fundraisers in the
+   "Branch-wide updates 26-27" sheet and quarterly meeting notes live under Operations; when
+   that sheet's URL is set in `config.gs`, setup drops a shortcut named "Log meetings, events
+   and fundraisers here" into every chapter folder. Miscellaneous gets Brand & Logos, Org
    Documents, Competitions, Past Years. The old "care department folders" are not reused;
    their contents are migrated into the new tree.
 2. **Google Apps Script inside `curingwithcare@gmail.com`, not a Node script.** It runs on an
@@ -62,9 +65,12 @@ keyword, so "Marketing flyer DE.pdf" is a Downingtown chapter file.
 Keywords and aliases match **whole words only**, case-insensitive; hyphens, underscores
 and dots in a name count as spaces. Aliases under three letters (`DE`, `NA`, `SV`, `SF`)
 match only as standalone tokens, so `design.pdf` and `final.docx` never route to a chapter.
-The subfolder is chosen by the first matching entry of `SUBFOLDER_RULES` (check-ins, then
-meetings, fundraisers, paperwork, events, templates, projects, archive); no match means the
-department or chapter folder itself.
+The subfolder is chosen by the first matching entry of `SUBFOLDER_RULES`: for chapters,
+roster/application/charter/advisor to Paperwork and photo/flyer/poster/event to Photos &
+Flyers; for departments, minutes/agenda/meeting to Meeting Notes, then templates, projects,
+archive. No match means the department or chapter folder itself. Chapter files about
+meetings, fundraisers or check-ins land in the chapter folder on purpose; those are logged
+in the Branch-wide updates sheet.
 
 All of these lists live in `config.gs` and are documented in the README. The matching code
 in `matcher.gs` has no Google calls and is covered by node tests in `test/`, which load the

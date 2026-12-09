@@ -29,6 +29,29 @@ describe("config.gs", () => {
     assert.equal(d.branch, "Greater Philadelphia Region");
     assert.equal(JSON.stringify([...d.aliases]), JSON.stringify(["Downingtown", "DE", "Downingtown East", "Downingtown STEM"]));
   });
+  test("the Branch-wide updates link is off until a URL is set, and a bad URL is reported", () => {
+    assert.equal(o.BRANCH_UPDATES_SHEET_URL, "");
+    assert.equal(o.LINK_FILE_NAME, "Log meetings, events and fundraisers here");
+    const bad = loadOrganizer({ BRANCH_UPDATES_SHEET_URL: "docs.google.com/spreadsheets/d/abc" });
+    assert.match(bad.validateConfig().join("\n"), /BRANCH_UPDATES_SHEET_URL should be a full https/);
+    assert.deepEqual([...loadOrganizer({ BRANCH_UPDATES_SHEET_URL: "https://docs.google.com/spreadsheets/d/1AbC_dEf-GhIjK/edit#gid=0" }).validateConfig()], []);
+  });
+  test("driveIdFromUrl reads the id out of Sheets and Drive links", () => {
+    assert.equal(o.driveIdFromUrl("https://docs.google.com/spreadsheets/d/1AbC_dEf-GhIjK/edit#gid=0"), "1AbC_dEf-GhIjK");
+    assert.equal(o.driveIdFromUrl("https://drive.google.com/open?id=1AbC_dEf-GhIjK"), "1AbC_dEf-GhIjK");
+    assert.equal(o.driveIdFromUrl("https://example.com/not-a-drive-link"), null);
+    assert.equal(o.driveIdFromUrl(""), null);
+  });
+  test("a rule with no subfolder on either side is reported", () => {
+    const bad = loadOrganizer();
+    bad.SUBFOLDER_RULES = [...bad.SUBFOLDER_RULES, { keywords: ["fundraiser"], chapter: null, department: null }];
+    assert.match(bad.validateConfig().join("\n"), /has no chapter or department subfolder/);
+  });
+  test("isChapterRootPath", () => {
+    assert.equal(o.isChapterRootPath(["Branches & Chapters", "Seattle, WA", "Redmond High School"]), true);
+    assert.equal(o.isChapterRootPath(["Branches & Chapters", "Seattle, WA", "Redmond High School", "Paperwork"]), false);
+    assert.equal(o.isChapterRootPath(["Departments", "Tech", "Projects"]), false);
+  });
   test("a bad EMAIL_MAP value is reported", () => {
     const bad = loadOrganizer({ EMAIL_MAP: { "x@example.com": "Marketng" } });
     assert.match(bad.validateConfig().join("\n"), /EMAIL_MAP: "x@example.com" points to "Marketng"/);
@@ -42,8 +65,8 @@ describe("config.gs", () => {
 
 describe("folder tree", () => {
   const paths = o.buildFolderTree().map(o.pathToString);
-  test("has the expected shape: 2 root items + 51 department + 160 chapter + 5 misc = 218 folders", () => {
-    assert.equal(paths.length, 218);
+  test("has the expected shape: 2 root items + 51 department + 88 chapter + 5 misc = 146 folders", () => {
+    assert.equal(paths.length, 146);
     assert.equal(new Set(paths).size, paths.length, "no duplicate paths");
   });
   test("root level", () => {
@@ -58,14 +81,15 @@ describe("folder tree", () => {
       assert.ok(paths.includes(`Departments/${d.name}/${s}`), `Departments/${d.name}/${s}`);
     }
   });
-  test("every chapter has its five subfolders, 15 branches, 24 chapters", () => {
+  test("every chapter has its two subfolders, 15 branches, 24 chapters", () => {
     const branches = new Set(o.CHAPTERS.map((c) => c.branch));
     assert.equal(branches.size, 15);
     assert.equal(o.CHAPTERS.length, 24);
-    for (const c of o.CHAPTERS) for (const s of ["Meetings & Attendance", "Events & Photos", "Fundraisers", "Quarterly Check-ins", "Paperwork"]) {
+    for (const c of o.CHAPTERS) for (const s of ["Photos & Flyers", "Paperwork"]) {
       assert.ok(paths.includes(`Branches & Chapters/${c.branch}/${c.name}/${s}`), `${c.name}/${s}`);
     }
-    assert.ok(paths.includes("Branches & Chapters/Greater Philadelphia Region/Downingtown (non-school-affiliated)/Events & Photos"));
+    assert.ok(paths.includes("Branches & Chapters/Greater Philadelphia Region/Downingtown (non-school-affiliated)/Photos & Flyers"));
+    assert.ok(!paths.some((p) => /Meetings & Attendance|Events & Photos|Fundraisers|Quarterly Check-ins/.test(p)), "old chapter subfolders are gone");
   });
   test("miscellaneous", () => {
     for (const s of ["Brand & Logos", "Org Documents", "Competitions", "Past Years"]) assert.ok(paths.includes(`Miscellaneous/${s}`));
@@ -131,18 +155,23 @@ describe("sensitive names are never moved", () => {
 
 describe("decideDestination", () => {
   test("chapter alias + subfolder keyword", () => {
-    assert.equal(pathOf("NA Pink Out photos 2026.zip"), "Branches & Chapters/Pittsburgh, PA/North Allegheny/Events & Photos");
+    assert.equal(pathOf("NA Pink Out photos 2026.zip"), "Branches & Chapters/Pittsburgh, PA/North Allegheny/Photos & Flyers");
+    assert.equal(pathOf("Redmond Pink Out flyer.png"), "Branches & Chapters/Seattle, WA/Redmond High School/Photos & Flyers");
+    assert.equal(pathOf("Interlake event poster.pdf"), "Branches & Chapters/Seattle, WA/Interlake High School/Photos & Flyers");
   });
   test("Downingtown aliases all land in the community chapter", () => {
     const base = "Branches & Chapters/Greater Philadelphia Region/Downingtown (non-school-affiliated)";
-    assert.equal(pathOf("DE Q2 check-in.docx"), `${base}/Quarterly Check-ins`);
-    assert.equal(pathOf("Downingtown East bake sale fundraiser flyer.pdf"), `${base}/Fundraisers`);
-    assert.equal(pathOf("Downingtown STEM meeting minutes 10-3"), `${base}/Meetings & Attendance`);
+    assert.equal(pathOf("DE Q2 check-in.docx"), base, "check-ins are logged in the sheet, so the chapter folder itself");
+    assert.equal(pathOf("Downingtown East bake sale fundraiser totals.xlsx"), base, "fundraisers too");
+    assert.equal(pathOf("Downingtown STEM meeting minutes 10-3"), base, "meetings too");
+    assert.equal(pathOf("Downingtown East bake sale flyer.pdf"), `${base}/Photos & Flyers`);
     assert.equal(pathOf("downingtown roster.csv"), `${base}/Paperwork`);
+    assert.equal(pathOf("Downingtown advisor agreement.pdf"), `${base}/Paperwork`);
+    assert.equal(pathOf("Downingtown charter application 2027.docx"), `${base}/Paperwork`);
     assert.equal(pathOf("Downingtown.pdf"), base, "no subfolder keyword: the chapter folder itself");
   });
   test("a chapter match beats a department keyword", () => {
-    assert.equal(pathOf("Marketing flyer DE.pdf"), "Branches & Chapters/Greater Philadelphia Region/Downingtown (non-school-affiliated)/Events & Photos");
+    assert.equal(pathOf("Marketing flyer DE.pdf"), "Branches & Chapters/Greater Philadelphia Region/Downingtown (non-school-affiliated)/Photos & Flyers");
   });
   test("'DE' inside 'design' and 'NA' inside 'final' do not route to chapters", () => {
     assert.equal(pathOf("design brief for the new website.pdf"), "Departments/Tech");
@@ -158,8 +187,10 @@ describe("decideDestination", () => {
     assert.equal(pathOf("Chapter Relations onboarding checklist.pdf"), "Departments/Chapter Relations");
     assert.equal(where("Chapters overview.pdf").action, "unsorted", "'chapters' alone is not a keyword");
   });
-  test("department-only keywords that are chapter subfolders fall to the department root", () => {
+  test("chapter-only keywords fall to the department root, and department-only ones to the chapter root", () => {
     assert.equal(pathOf("Marketing event flyer.pdf"), "Departments/Marketing");
+    assert.equal(pathOf("Seneca Valley meeting agenda.gdoc"), "Branches & Chapters/Pittsburgh, PA/Seneca Valley High School");
+    assert.equal(pathOf("Seneca Valley template.docx"), "Branches & Chapters/Pittsburgh, PA/Seneca Valley High School");
   });
   test("miscellaneous", () => {
     assert.equal(pathOf("CARE logo wordmark.svg"), "Miscellaneous/Brand & Logos");
@@ -189,9 +220,9 @@ describe("decideDestination", () => {
     const m = loadOrganizer({ EMAIL_MAP: { "Head@Example.com": "Branham High School", "mkt@example.com": "Marketing" } });
     const p = (name, email) => m.pathToString(m.decideDestination({ name, ownerEmail: email }).path);
     assert.equal(p("IMG_4521.HEIC", "head@example.com"), "Branches & Chapters/San Jose, CA/Branham High School");
-    assert.equal(p("meeting notes.gdoc", "head@example.com"), "Branches & Chapters/San Jose, CA/Branham High School/Meetings & Attendance");
+    assert.equal(p("meeting notes.gdoc", "head@example.com"), "Branches & Chapters/San Jose, CA/Branham High School");
     assert.equal(p("untitled.pdf", "mkt@example.com"), "Departments/Marketing");
-    assert.equal(p("NA attendance.xlsx", "mkt@example.com"), "Branches & Chapters/Pittsburgh, PA/North Allegheny/Meetings & Attendance", "a name match wins over the email");
+    assert.equal(p("NA attendance.xlsx", "mkt@example.com"), "Branches & Chapters/Pittsburgh, PA/North Allegheny", "a name match wins over the email");
     assert.equal(m.decideDestination({ name: "untitled.pdf", ownerEmail: "nobody@example.com" }).action, "unsorted");
   });
   test("every path in a move decision is a path from buildFolderTree", () => {

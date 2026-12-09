@@ -6,7 +6,7 @@
  *
  * Vocabulary:
  *   path     an array of folder names below the CARE root, e.g.
- *            ['Branches & Chapters', 'Pittsburgh, PA', 'North Allegheny', 'Events & Photos']
+ *            ['Branches & Chapters', 'Pittsburgh, PA', 'North Allegheny', 'Photos & Flyers']
  *   decision what decideDestination() returns: { action, path, rule, ... }
  *            action is 'move', 'unsorted' or 'skip-sensitive'.
  */
@@ -55,6 +55,17 @@ function firstKeywordIn(name, keywords) {
 
 function pathToString(path) {
   return (path || []).join('/');
+}
+
+/** True for the path of a chapter's own folder (Branches & Chapters/<branch>/<chapter>). */
+function isChapterRootPath(path) {
+  return !!path && path.length === 3 && path[0] === TOP_LEVEL.chapters;
+}
+
+/** The Drive file id inside a Docs/Sheets/Drive URL, or null when there is none. */
+function driveIdFromUrl(url) {
+  var m = String(url || '').match(/\/d\/([a-zA-Z0-9_-]{10,})/) || String(url || '').match(/[?&]id=([a-zA-Z0-9_-]{10,})/);
+  return m ? m[1] : null;
 }
 
 /* ----------------------------------------------------------------- safety */
@@ -291,6 +302,7 @@ function validateConfig() {
     if (MISC_SUBFOLDERS.indexOf(m.name) < 0) problems.push('MISC: "' + m.name + '" is not in MISC_SUBFOLDERS');
   });
   SUBFOLDER_RULES.forEach(function (r) {
+    if (!r.chapter && !r.department) problems.push('SUBFOLDER_RULES: the rule with keywords "' + (r.keywords || []).join(', ') + '" has no chapter or department subfolder, so it does nothing');
     if (r.chapter && CHAPTER_SUBFOLDERS.indexOf(r.chapter) < 0) problems.push('SUBFOLDER_RULES: "' + r.chapter + '" is not in CHAPTER_SUBFOLDERS');
     if (r.department && DEPARTMENT_SUBFOLDERS.indexOf(r.department) < 0) problems.push('SUBFOLDER_RULES: "' + r.department + '" is not in DEPARTMENT_SUBFOLDERS');
   });
@@ -299,5 +311,7 @@ function validateConfig() {
     if (!findDepartmentByName(v) && !findChapterByName(v)) problems.push('EMAIL_MAP: "' + email + '" points to "' + v + '", which is not a department or chapter name');
   });
   if (!SENSITIVE_WORDS || !SENSITIVE_WORDS.length) problems.push('SENSITIVE_WORDS is empty');
+  if (BRANCH_UPDATES_SHEET_URL && !/^https:\/\//.test(BRANCH_UPDATES_SHEET_URL)) problems.push('BRANCH_UPDATES_SHEET_URL should be a full https:// link or empty');
+  if (!LINK_FILE_NAME) problems.push('LINK_FILE_NAME is empty');
   return problems;
 }

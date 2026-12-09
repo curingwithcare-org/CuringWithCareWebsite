@@ -25,6 +25,13 @@ var INBOX_NAME = '00 Inbox';                // watched: anything dropped here ge
 var UNSORTED_NAME = '_Unsorted';            // no match, or two matches: a person files these
 var LOG_SPREADSHEET_NAME = 'CARE Drive organizer log';
 
+// The Director of Chapters' "Branch-wide updates 26-27" Google Sheet. When this is set,
+// setupStructure puts a shortcut to it in every chapter folder, named LINK_FILE_NAME, so
+// people find the sheet where they would otherwise drop a meeting or fundraiser file.
+// Leave empty ('') to create no links. Paste the full URL from the browser's address bar.
+var BRANCH_UPDATES_SHEET_URL = '';
+var LINK_FILE_NAME = 'Log meetings, events and fundraisers here';
+
 var TOP_LEVEL = {
   departments: 'Departments',
   chapters: 'Branches & Chapters',
@@ -32,7 +39,10 @@ var TOP_LEVEL = {
 };
 
 var DEPARTMENT_SUBFOLDERS = ['Meeting Notes', 'Projects', 'Templates', 'Archive'];
-var CHAPTER_SUBFOLDERS = ['Meetings & Attendance', 'Events & Photos', 'Fundraisers', 'Quarterly Check-ins', 'Paperwork'];
+// Chapters keep only files that do not fit in a spreadsheet. Meetings, events and fundraisers
+// are logged in the Director of Chapters' "Branch-wide updates 26-27" sheet, and quarterly
+// meeting notes live under Departments/Operations.
+var CHAPTER_SUBFOLDERS = ['Photos & Flyers', 'Paperwork'];
 var MISC_SUBFOLDERS = ['Brand & Logos', 'Org Documents', 'Competitions', 'Past Years'];
 
 /* ----------------------------------------------------------------- timing and limits */
@@ -136,22 +146,20 @@ var EMAIL_MAP = {
 // to use for each kind of destination; null means "this rule does not apply there" and the
 // file lands in the department or chapter root folder.
 var SUBFOLDER_RULES = [
-  { keywords: ['check in', 'check ins', 'checkin', 'checkins', 'quarterly', 'q1', 'q2', 'q3', 'q4'],
-    chapter: 'Quarterly Check-ins', department: null },
-  { keywords: ['minutes', 'agenda', 'meeting', 'meetings', 'attendance', 'sign in', 'sign ins', 'notes'],
-    chapter: 'Meetings & Attendance', department: 'Meeting Notes' },
-  { keywords: ['fundraiser', 'fundraisers', 'fundraising', 'donation', 'donations', 'bake sale', 'gofundme'],
-    chapter: 'Fundraisers', department: null },
-  { keywords: ['paperwork', 'application', 'charter', 'roster', 'advisor', 'waiver', 'form', 'forms', 'agreement'],
+  { keywords: ['paperwork', 'roster', 'rosters', 'application', 'applications', 'charter', 'advisor', 'waiver', 'form', 'forms', 'agreement'],
     chapter: 'Paperwork', department: null },
-  { keywords: ['photo', 'photos', 'pic', 'pics', 'picture', 'pictures', 'flyer', 'flyers', 'event', 'events', 'poster', 'pink out'],
-    chapter: 'Events & Photos', department: null },
+  { keywords: ['photo', 'photos', 'pic', 'pics', 'picture', 'pictures', 'flyer', 'flyers', 'poster', 'posters', 'event', 'events', 'pink out'],
+    chapter: 'Photos & Flyers', department: null },
+  { keywords: ['minutes', 'agenda', 'meeting', 'meetings', 'attendance', 'sign in', 'sign ins', 'notes'],
+    chapter: null, department: 'Meeting Notes' },
   { keywords: ['template', 'templates'],
     chapter: null, department: 'Templates' },
   { keywords: ['project', 'projects', 'proposal', 'plan'],
     chapter: null, department: 'Projects' },
   { keywords: ['archive', 'archived', 'old'],
     chapter: null, department: 'Archive' },
+  // Meetings, fundraisers and check-ins have no chapter subfolder on purpose: those are logged
+  // in the Branch-wide updates sheet. A chapter file about them lands in the chapter's folder.
 ];
 
 /* ----------------------------------------------------------------- run settings */
