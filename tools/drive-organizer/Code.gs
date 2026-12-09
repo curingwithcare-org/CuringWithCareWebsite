@@ -41,7 +41,8 @@ function setupStructure(dryRun) {
   try {
     var root = getRootFolder_(ctx, true);
     var paths = buildFolderTree();
-    var created = 0, existed = 0, links = 0;
+    var created = ctx.rootCreated ? 1 : 0, existed = ctx.rootCreated ? 0 : 1, links = 0;
+    ctx.lookedAt++;
     for (var i = 0; i < paths.length; i++) {
       if (overBudget_(ctx)) { ctx.stoppedBecause = 'time budget reached; run setupStructure again to finish'; break; }
       var r = ensurePath_(root, paths[i], ctx);
@@ -345,7 +346,12 @@ function getRootFolder_(ctx, createIfMissing) {
   if (found.length > 1) throw new Error('More than one "' + ROOT_FOLDER_NAME + '" folder in My Drive. Set the script property ' + PROP_ROOT_ID + ' to the id of the right one (Project Settings > Script properties).');
   if (found.length === 1) { props.setProperty(PROP_ROOT_ID, found[0].getId()); return found[0]; }
   if (!createIfMissing) return null;
-  if (ctx.dryRun) { say_(ctx, 'WOULD CREATE root folder "' + ROOT_FOLDER_NAME + '" in My Drive'); ctx.virtualRoot = true; return null; }
+  ctx.rootCreated = true;
+  if (ctx.dryRun) {
+    say_(ctx, 'WOULD CREATE root folder "' + ROOT_FOLDER_NAME + '" in My Drive');
+    logRow_(ctx, 'folder', null, null, null, 'setup', 'would create', '', { name: ROOT_FOLDER_NAME });
+    return null;
+  }
   var root = DriveApp.getRootFolder().createFolder(ROOT_FOLDER_NAME);
   props.setProperty(PROP_ROOT_ID, root.getId());
   logFolderCreated_(ctx, root, null);
@@ -361,13 +367,17 @@ function getChildFolder_(parent, name) {
 }
 
 /**
- * Make sure a path exists below the root. Returns { folder, created }. In a dry run a missing
- * folder is reported as "would create" and folder is null for it and everything below.
+ * Make sure a path exists below the root. Returns { folder, created }.
+ * In a real run every missing folder on the path is created. In a dry run a missing folder is
+ * reported as "would create" and stands in as null; every folder below it is then also
+ * "would create" without asking Drive, since its parent does not exist yet. So a dry run on an
+ * empty account lists the whole tree, and a dry run on a complete tree lists nothing.
  */
 function ensurePath_(root, path, ctx) {
   var key = pathToString(path);
   if (ctx.folderCache[key] !== undefined) return { folder: ctx.folderCache[key], created: false };
   var parent = root;
+  var parentMissing = !root;   // only ever true in a dry run: the root itself would be created
   var created = false;
   var soFar = [];
   for (var i = 0; i < path.length; i++) {
@@ -377,13 +387,12 @@ function ensurePath_(root, path, ctx) {
     if (ctx.folderCache[k] !== undefined) {
       folder = ctx.folderCache[k];
     } else {
-      folder = getChildFolder_(parent, path[i]);
+      folder = parentMissing ? null : getChildFolder_(parent, path[i]);
       if (!folder) {
         created = true;
         if (ctx.dryRun) {
           say_(ctx, 'WOULD CREATE folder ' + k);
           logRow_(ctx, 'folder', null, parent, null, 'setup', 'would create', '', { name: k });
-          folder = null;
         } else {
           folder = parent.createFolder(path[i]);
           logFolderCreated_(ctx, folder, parent);
@@ -392,10 +401,9 @@ function ensurePath_(root, path, ctx) {
       }
       ctx.folderCache[k] = folder;
     }
-    if (!folder) { ctx.folderCache[key] = null; return { folder: null, created: created }; }
+    if (!folder) parentMissing = true;   // dry run: this one does not exist yet, so nothing below it does
     parent = folder;
   }
-  ctx.folderCache[key] = parent;
   return { folder: parent, created: created };
 }
 
@@ -563,3 +571,10 @@ function apply_undoRun() { return undoRun(UNDO_RUN_ID, false); }
 
 function install_hourly_DryRun()  { return installTrigger(true); }
 function install_hourly_ForReal() { return installTrigger(false); }
+
+/** Log the planned folder tree as an indented outline, to paste into a message. No Drive calls. */
+function dry_printTree() {
+  var out = formatTreeOutline();
+  Logger.log(out);
+  return out;
+}

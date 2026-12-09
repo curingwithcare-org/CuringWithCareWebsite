@@ -19,7 +19,7 @@ Files in this folder:
 | `matcher.gs` | The matching rules. Pure logic, no Google calls, tested with node |
 | `Code.gs` | The functions you run in Apps Script: setup, sort, migrate, undo, trigger |
 | `appsscript.json` | The project manifest: V8 runtime, Drive API, permission scopes |
-| `test/` | Node tests for the matching rules and a sample dry run. `npm run drive-organizer:test` |
+| `test/` | Node tests for the matching rules, and for setup against a fake Drive, plus a sample dry run. `npm run drive-organizer:test` |
 
 ## The folder structure it creates
 
@@ -103,8 +103,11 @@ You need the password for `curingwithcare@gmail.com`. Nothing is installed on yo
    **Advanced**, then **Go to CARE Drive organizer (unsafe)** (it says unsafe because Google
    has not reviewed it; it is our own script), then **Allow**. The Execution log at the
    bottom should say `config OK`.
-7. Run `dry_setupStructure`. The log lists every folder it would create. Nothing is created
-   yet. Read it.
+7. Run `dry_printTree` to see the planned tree as an indented outline (147 folders and the 24
+   sheet shortcuts); this makes no Drive calls and is handy to paste into a message to the
+   board. Then run `dry_setupStructure`. On a fresh account its log lists every one of those
+   folders as WOULD CREATE and ends with "147 folder(s) would be created, 0 already there".
+   Nothing is created yet. Read it.
 8. Run `apply_setupStructure`. It creates the `CARE` folder in My Drive and the whole tree
    inside it, plus the log spreadsheet **CARE Drive organizer log**. If it stops early with
    "time budget reached", run it again; it never duplicates a folder. It also puts the

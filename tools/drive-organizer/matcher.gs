@@ -280,6 +280,46 @@ function buildFolderTree() {
   return paths;
 }
 
+/**
+ * The planned tree as an indented outline (two spaces per level), root first, with the
+ * Branch-wide updates shortcut shown under each chapter when its URL is set, and a count at
+ * the end. Pure text: safe to call anywhere.
+ */
+function formatTreeOutline() {
+  var tree = {};
+  var paths = buildFolderTree();
+  paths.forEach(function (p) {
+    var node = tree;
+    for (var i = 0; i < p.length; i++) {
+      if (!node[p[i]]) node[p[i]] = {};
+      node = node[p[i]];
+    }
+  });
+  var lines = [ROOT_FOLDER_NAME];
+  var shortcuts = 0;
+  function walk(node, depth, path) {
+    Object.keys(node).forEach(function (name) {
+      var here = path.concat([name]);
+      lines.push(indent_(depth) + name);
+      if (BRANCH_UPDATES_SHEET_URL && isChapterRootPath(here)) {
+        shortcuts++;
+        lines.push(indent_(depth + 1) + LINK_FILE_NAME + '  (shortcut to the Branch-wide updates sheet)');
+      }
+      walk(node[name], depth + 1, here);
+    });
+  }
+  walk(tree, 1, []);
+  lines.push('');
+  lines.push((paths.length + 1) + ' folders' + (shortcuts ? ', ' + shortcuts + ' shortcuts' : ''));
+  return lines.join('\n');
+}
+
+function indent_(depth) {
+  var s = '';
+  for (var i = 0; i < depth; i++) s += '  ';
+  return s;
+}
+
 /* ----------------------------------------------------------------- config checks */
 
 /** Plain-English problems with config.gs. Empty array means the config is fine. */
