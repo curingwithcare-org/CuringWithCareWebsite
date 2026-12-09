@@ -183,7 +183,7 @@ function quoteList(names) {
  * Decide where an item goes.
  *   input.name        the file or folder name
  *   input.ownerEmail  the uploader's email (Drive's file owner), may be empty
- * Order: sensitive check, chapter, department, Miscellaneous, EMAIL_MAP, else _Unsorted.
+ * Order: sensitive check, OVERRIDE_RULES, chapter, department, Miscellaneous, EMAIL_MAP, else _Unsorted.
  * Two different destinations in the same tier means _Unsorted, never a guess.
  */
 function decideDestination(input) {
@@ -192,6 +192,13 @@ function decideDestination(input) {
   if (sensitive) {
     return { action: 'skip-sensitive', path: null, sensitiveWord: sensitive,
       rule: 'sensitive word "' + sensitive + '" in name: never moved' };
+  }
+
+  for (var i = 0; i < OVERRIDE_RULES.length; i++) {
+    var okw = firstKeywordIn(name, OVERRIDE_RULES[i].keywords);
+    if (okw) {
+      return { action: 'move', path: OVERRIDE_RULES[i].path.slice(), rule: 'override "' + OVERRIDE_RULES[i].label + '" via "' + okw + '": always ' + pathToString(OVERRIDE_RULES[i].path) };
+    }
   }
 
   var chapters = findChapterMatches(name);
@@ -309,6 +316,12 @@ function validateConfig() {
   Object.keys(EMAIL_MAP).forEach(function (email) {
     var v = EMAIL_MAP[email];
     if (!findDepartmentByName(v) && !findChapterByName(v)) problems.push('EMAIL_MAP: "' + email + '" points to "' + v + '", which is not a department or chapter name');
+  });
+  var treePaths = {};
+  buildFolderTree().forEach(function (p) { treePaths[pathToString(p)] = true; });
+  OVERRIDE_RULES.forEach(function (r) {
+    if (!r.label || !r.keywords || !r.keywords.length) problems.push('OVERRIDE_RULES: an entry is missing its label or keywords');
+    if (!r.path || !treePaths[pathToString(r.path)]) problems.push('OVERRIDE_RULES: "' + (r.label || '?') + '" points to "' + pathToString(r.path) + '", which is not a folder in the tree');
   });
   if (!SENSITIVE_WORDS || !SENSITIVE_WORDS.length) problems.push('SENSITIVE_WORDS is empty');
   if (BRANCH_UPDATES_SHEET_URL && !/^https:\/\//.test(BRANCH_UPDATES_SHEET_URL)) problems.push('BRANCH_UPDATES_SHEET_URL should be a full https:// link or empty');

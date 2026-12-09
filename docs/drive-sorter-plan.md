@@ -22,9 +22,9 @@ asking around.
    `Miscellaneous`, plus `00 Inbox` and `_Unsorted`. Each department gets Meeting Notes,
    Projects, Templates, Archive. Each chapter gets only Photos & Flyers and Paperwork,
    because the Director of Chapters already logs meetings, events and fundraisers in the
-   "Branch-wide updates 26-27" sheet and quarterly meeting notes live under Operations; when
-   that sheet's URL is set in `config.gs`, setup drops a shortcut named "Log meetings, events
-   and fundraisers here" into every chapter folder. Miscellaneous gets Brand & Logos, Org
+   "Branch-wide updates 26-27" sheet and quarterly meeting notes live under Operations; that
+   sheet's URL is in `config.gs`, and setup drops a shortcut named "Log meetings, events and
+   fundraisers here" into every chapter folder. Miscellaneous gets Brand & Logos, Org
    Documents, Competitions, Past Years. The old "care department folders" are not reused;
    their contents are migrated into the new tree.
 2. **Google Apps Script inside `curingwithcare@gmail.com`, not a Node script.** It runs on an
@@ -58,9 +58,12 @@ asking around.
 
 ## Matching rules
 
-Order: sensitive check, chapter, department, Miscellaneous, uploader email, `_Unsorted`.
-Within a tier, two different matches mean `_Unsorted`. A chapter match beats a department
-keyword, so "Marketing flyer DE.pdf" is a Downingtown chapter file.
+Order: sensitive check, overrides, chapter, department, Miscellaneous, uploader email,
+`_Unsorted`. The one override so far: `check-in`, `check in`, `quarterly`, `QM` or `QMs` in
+the name means `Departments/Operations/Meeting Notes`, even when the name also has a
+chapter, because Operations runs the quarterly check-ins. Within a tier, two different
+matches mean `_Unsorted`. A chapter match beats a department keyword, so "Marketing flyer
+DE.pdf" is a Downingtown chapter file.
 
 Keywords and aliases match **whole words only**, case-insensitive; hyphens, underscores
 and dots in a name count as spaces. Aliases under three letters (`DE`, `NA`, `SV`, `SF`)

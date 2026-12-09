@@ -29,8 +29,9 @@ describe("config.gs", () => {
     assert.equal(d.branch, "Greater Philadelphia Region");
     assert.equal(JSON.stringify([...d.aliases]), JSON.stringify(["Downingtown", "DE", "Downingtown East", "Downingtown STEM"]));
   });
-  test("the Branch-wide updates link is off until a URL is set, and a bad URL is reported", () => {
-    assert.equal(o.BRANCH_UPDATES_SHEET_URL, "");
+  test("the Branch-wide updates URL is set, parses to a file id, and a bad URL is reported", () => {
+    assert.equal(o.BRANCH_UPDATES_SHEET_URL, "https://docs.google.com/spreadsheets/d/17V2C2Lg63l9_Wj2LW8FyyBkaRkSR2a311WxB_rRqYuA/edit");
+    assert.equal(o.driveIdFromUrl(o.BRANCH_UPDATES_SHEET_URL), "17V2C2Lg63l9_Wj2LW8FyyBkaRkSR2a311WxB_rRqYuA");
     assert.equal(o.LINK_FILE_NAME, "Log meetings, events and fundraisers here");
     const bad = loadOrganizer({ BRANCH_UPDATES_SHEET_URL: "docs.google.com/spreadsheets/d/abc" });
     assert.match(bad.validateConfig().join("\n"), /BRANCH_UPDATES_SHEET_URL should be a full https/);
@@ -161,7 +162,7 @@ describe("decideDestination", () => {
   });
   test("Downingtown aliases all land in the community chapter", () => {
     const base = "Branches & Chapters/Greater Philadelphia Region/Downingtown (non-school-affiliated)";
-    assert.equal(pathOf("DE Q2 check-in.docx"), base, "check-ins are logged in the sheet, so the chapter folder itself");
+    assert.equal(pathOf("DE Q3 attendance.xlsx"), base, "no subfolder keyword, so the chapter folder itself");
     assert.equal(pathOf("Downingtown East bake sale fundraiser totals.xlsx"), base, "fundraisers too");
     assert.equal(pathOf("Downingtown STEM meeting minutes 10-3"), base, "meetings too");
     assert.equal(pathOf("Downingtown East bake sale flyer.pdf"), `${base}/Photos & Flyers`);
@@ -169,6 +170,24 @@ describe("decideDestination", () => {
     assert.equal(pathOf("Downingtown advisor agreement.pdf"), `${base}/Paperwork`);
     assert.equal(pathOf("Downingtown charter application 2027.docx"), `${base}/Paperwork`);
     assert.equal(pathOf("Downingtown.pdf"), base, "no subfolder keyword: the chapter folder itself");
+  });
+  test("quarterly check-ins go to Operations/Meeting Notes before any chapter match", () => {
+    const ops = "Departments/Operations/Meeting Notes";
+    for (const name of ["DE Q2 check-in.docx", "North Allegheny QM notes", "Seneca Valley quarterly check in Oct.gdoc", "QMs schedule spring.xlsx", "Redmond checkin photos.zip", "Marketing check-in.gdoc"]) {
+      const d = where(name);
+      assert.equal(o.pathToString(d.path), ops, name);
+      assert.match(d.rule, /^override "quarterly check-in" via/);
+    }
+  });
+  test("QM is a strict token: it does not fire inside other words", () => {
+    assert.equal(pathOf("Redmond QMX roster.pdf"), "Branches & Chapters/Seattle, WA/Redmond High School/Paperwork");
+    assert.equal(pathOf("Interlake q2 photos.zip"), "Branches & Chapters/Seattle, WA/Interlake High School/Photos & Flyers", "q2 alone is not a check-in word");
+    assert.equal(where("Instagram login check-in.txt").action, "skip-sensitive", "the safety check still runs first");
+  });
+  test("an override pointing at a folder that is not in the tree is reported", () => {
+    const bad = loadOrganizer();
+    bad.OVERRIDE_RULES = [{ label: "x", keywords: ["foo"], path: ["Departments", "Nope"] }];
+    assert.match(bad.validateConfig().join("; "), /OVERRIDE_RULES: "x" points to "Departments\/Nope"/);
   });
   test("a chapter match beats a department keyword", () => {
     assert.equal(pathOf("Marketing flyer DE.pdf"), "Branches & Chapters/Greater Philadelphia Region/Downingtown (non-school-affiliated)/Photos & Flyers");

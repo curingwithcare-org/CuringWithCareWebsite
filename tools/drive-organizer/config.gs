@@ -29,7 +29,7 @@ var LOG_SPREADSHEET_NAME = 'CARE Drive organizer log';
 // setupStructure puts a shortcut to it in every chapter folder, named LINK_FILE_NAME, so
 // people find the sheet where they would otherwise drop a meeting or fundraiser file.
 // Leave empty ('') to create no links. Paste the full URL from the browser's address bar.
-var BRANCH_UPDATES_SHEET_URL = '';
+var BRANCH_UPDATES_SHEET_URL = 'https://docs.google.com/spreadsheets/d/17V2C2Lg63l9_Wj2LW8FyyBkaRkSR2a311WxB_rRqYuA/edit';
 var LINK_FILE_NAME = 'Log meetings, events and fundraisers here';
 
 var TOP_LEVEL = {
@@ -60,6 +60,18 @@ var TRIGGER_EVERY_HOURS = 1;
 var SENSITIVE_WORDS = [
   'password', 'passwd', 'login', 'credential', 'secret', 'api key', 'apikey', 'api_key',
   'token', 'ssn', 'bank',
+];
+
+/* ----------------------------------------------------------------- overrides */
+
+// Checked right after the safety check and BEFORE chapter matching. A file whose name has one
+// of these words goes to the given folder even when it also names a chapter. Quarterly
+// check-ins ("QMs") are run by Operations, so their files live with Operations' meeting notes.
+// path: folder names below the CARE root. keywords: whole words, same rules as everywhere else.
+var OVERRIDE_RULES = [
+  { label: 'quarterly check-in',
+    keywords: ['check in', 'check ins', 'checkin', 'checkins', 'quarterly', 'QM', 'QMs'],
+    path: ['Departments', 'Operations', 'Meeting Notes'] },
 ];
 
 /* ----------------------------------------------------------------- departments */

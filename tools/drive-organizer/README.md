@@ -45,9 +45,11 @@ Chapter folders are deliberately small. The Director of Chapters already tracks 
 events and fundraisers in the **"Branch-wide updates 26-27"** Google Sheet, and quarterly
 meeting notes live under `Departments/Operations`. A chapter folder is for the files that do
 not fit in a sheet: photos and flyers, and paperwork (rosters, applications, charters,
-advisor agreements). When `BRANCH_UPDATES_SHEET_URL` in `config.gs` is set, `setupStructure`
-also drops a shortcut named **"Log meetings, events and fundraisers here"** into every
-chapter folder, pointing at that sheet.
+advisor agreements). `BRANCH_UPDATES_SHEET_URL` in `config.gs` holds that sheet's link, and
+`setupStructure` drops a shortcut named **"Log meetings, events and fundraisers here"** into
+every chapter folder, pointing at it. Quarterly check-ins ("QMs") are run by Operations, so
+any file about one goes to `Departments/Operations/Meeting Notes`, even when it names a
+chapter.
 
 ## How a file gets sorted
 
@@ -56,22 +58,25 @@ For each item in **00 Inbox** that has not been changed in the last 15 minutes:
 1. **Safety check.** If the name contains `password`, `passwd`, `login`, `credential`,
    `secret`, `api key`, `token`, `ssn` or `bank`, it is never moved. It is listed on the
    **Sensitive** tab of the log so a person can decide what to do with it.
-2. **Chapter.** A chapter name or alias in the file name wins ("NA Pink Out photos" goes to
+2. **Overrides.** `check-in`, `check in`, `quarterly`, `QM` or `QMs` in the name means
+   `Departments/Operations/Meeting Notes`, whatever else the name says. (`OVERRIDE_RULES` in
+   `config.gs`; this is the only one so far.)
+3. **Chapter.** A chapter name or alias in the file name wins ("NA Pink Out photos" goes to
    North Allegheny). Two different chapters in one name means `_Unsorted`.
-3. **Department.** Otherwise a department keyword ("budget" means Finance). Two
+4. **Department.** Otherwise a department keyword ("budget" means Finance). Two
    departments means `_Unsorted`.
-4. **Miscellaneous.** Otherwise words like "logo" or "bylaws".
-5. **Uploader.** Otherwise, if the uploader's email is in `EMAIL_MAP`, their department or
+5. **Miscellaneous.** Otherwise words like "logo" or "bylaws".
+6. **Uploader.** Otherwise, if the uploader's email is in `EMAIL_MAP`, their department or
    chapter.
-6. Otherwise `_Unsorted`.
+7. Otherwise `_Unsorted`.
 
 Then a **subfolder** is picked from words in the name. For a chapter: photo, flyer, poster
 or event go to Photos & Flyers; roster, application, charter, advisor, waiver or form go to
 Paperwork. For a department: minutes, agenda or meeting go to Meeting Notes, template to
 Templates, project or plan to Projects, archive or old to Archive. No such word means the
-department or chapter folder itself. A chapter file about a meeting, fundraiser or check-in
-lands in the chapter's own folder; those things are logged in the Branch-wide updates sheet,
-so they have no subfolder on purpose.
+department or chapter folder itself. A chapter file about a meeting or fundraiser lands in
+the chapter's own folder; those things are logged in the Branch-wide updates sheet, so they
+have no subfolder on purpose. Check-in files never reach a chapter: see the override above.
 
 Words match **whole words only**, in any case, and hyphens, underscores and dots count as
 spaces. So "DE" matches `DE minutes.pdf` and `pink-out_DE.jpg` but not `design.pdf`, and
@@ -102,10 +107,9 @@ You need the password for `curingwithcare@gmail.com`. Nothing is installed on yo
    yet. Read it.
 8. Run `apply_setupStructure`. It creates the `CARE` folder in My Drive and the whole tree
    inside it, plus the log spreadsheet **CARE Drive organizer log**. If it stops early with
-   "time budget reached", run it again; it never duplicates a folder. When you have the link
-   to the "Branch-wide updates 26-27" sheet, paste it into `BRANCH_UPDATES_SHEET_URL` in
-   `config.gs`, save, and run `apply_setupStructure` again: it adds the shortcut to every
-   chapter folder that does not have one yet.
+   "time budget reached", run it again; it never duplicates a folder. It also puts the
+   "Log meetings, events and fundraisers here" shortcut (to the sheet named in
+   `BRANCH_UPDATES_SHEET_URL`) into every chapter folder; rerunning only adds missing ones.
 9. In Google Drive, share the **CARE** folder with the board as Editors. Share **only the
    root folder**, nothing inside it, so every file inside has the same access. Send the board
    the "How to file things" paragraph at the end of this page.
@@ -208,6 +212,10 @@ time a file is filed there).
   the matching entry in `SUBFOLDER_RULES`. A rule says which chapter subfolder and which
   department subfolder it picks; `null` on one side means the file stays in that kind of
   folder's root.
+- **A rule that beats everything** (like check-ins going to Operations): add an entry to
+  `OVERRIDE_RULES` with a label, its keywords and the folder path, for example
+  `{ label: 'audit', keywords: ['audit'], path: ['Departments', 'Finance', 'Archive'] }`.
+  `checkConfig` makes sure the path is a real folder in the tree.
 - **The Branch-wide updates sheet moves or is renamed:** update `BRANCH_UPDATES_SHEET_URL`
   and run `apply_setupStructure`. Existing shortcuts keep working because they point at the
   file, not the URL; a chapter folder that already has one is left alone.
@@ -264,7 +272,8 @@ Drive; everything is a normal My Drive folder.
 > **Miscellaneous** (logos, org documents, competitions, past years). Each chapter folder
 > has just **Photos & Flyers** and **Paperwork** (rosters, applications, official
 > documents); meetings, events and fundraisers are logged in the "Branch-wide updates
-> 26-27" sheet, which has a shortcut in every chapter folder. To file something, either put
+> 26-27" sheet, which has a shortcut in every chapter folder, and quarterly check-in files
+> go to Operations. To file something, either put
 > it straight into the right folder, or drop it into **00 Inbox** with the chapter or
 > department in the file name and a word for what it is, like `NA Pink Out photos 2026.zip`,
 > `Seneca Valley roster 2026-27.csv`, or `Finance budget FY26.xlsx`. Within the hour it is

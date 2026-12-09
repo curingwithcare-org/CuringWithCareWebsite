@@ -18,7 +18,7 @@ const samples = [
   ["Interlake x Redmond joint event.jpg"],
   ["CARE logo wordmark.svg"],
   ["Seneca Valley roster 2026-27.csv"],
-  ["Sponsorship deck template.pptx"],
+  ["North Allegheny QM notes.gdoc"],
   ["IMG_4521.HEIC", "chapterhead@example.com"],
   ["Redmond Pink Out flyer.png"],
 ];
