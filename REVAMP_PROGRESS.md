@@ -35,7 +35,7 @@ Chapters: edit `data/chapters.js`. Photos: add a resized JPEG to `src/photos/` a
 
 Answered on 2026-10-08: members (900+) and raised ($30k+) confirmed; the events table has no date column; the single Google Form stays for Start a Branch and Join; `/caac` now redirects to `/research` (its summary lives on the Research hub); the nav label stays "Branches"; `public/images/people/` deleted; Hyderabad has a page at `/branches/hyderabad` built from `data/chapters.js` (a Supabase `branches` row with slug `hyderabad` will add its photo and description later).
 
-On 2026-10-08 the Director chose to drop Supabase entirely so nothing depends on anyone else's account. Events, team members and photos now live in the repo (`data/events.js`, `data/team.js`, `public/events/`, `public/team/`), imported from the original photo library in git history by `scripts/import-photos.mjs`. The site is fully static and needs no environment variables. Event titles were inferred from folder names; descriptions, branches and years marked `[TODO]` need confirming, and team entries need last names, positions and bios.
+On 2026-10-08 the Director chose to drop Supabase entirely so nothing depends on anyone else's account. Events, team members and photos now live in the repo (`data/events.js`, `data/team.js`, `public/events/`, `public/team/`), imported from the original photo library in git history by `scripts/import-photos.mjs`. Every page is static and needs no environment variables, except the Journalism pages (PR 15), which need the Google sign-in, Blob and Redis values listed in the README. Event titles were inferred from folder names; descriptions, branches and years marked `[TODO]` need confirming, and team entries need last names, positions and bios.
 
 Still open:
 
@@ -61,7 +61,7 @@ Still open:
 ## Decisions made (pre-approved by the Director)
 - **Colors**: the brand greens from the logo and old site, renamed `care-50` to `care-900`. `care-400` #8ac779 is the identity green (accents, tints, highlights); `care-700` #466222 is the action green (buttons, links) because it is the lightest brand green that passes WCAG AA with white text (6.9:1). Neutrals are warm: ink #171a14, paper #fbfbf8.
 - **Fonts**: Fraunces (display serif with optical sizing) and Figtree (text), both via `next/font/google`, self-hosted at build. Adobe Typekit removed.
-- **Sitemap**: all existing routes kept and verified. Three routes added: `/start-a-branch`, `/research`, `/contact`. Nav: About, Branches, Events, Research, Team + "Start a Branch" button. Blog stays hidden (`site.blogEnabled`).
+- **Sitemap**: all existing routes kept and verified. Three routes added: `/start-a-branch`, `/research`, `/contact`. Nav: About, Branches, Events, Research, Team + "Start a Branch" button. The old Ghost blog is gone; `/blog` redirects to the Journalism page.
 - **Motion**: one scroll reveal (fade up 14px, 0.6s, once, one shared IntersectionObserver), hover color changes only, everything off under `prefers-reduced-motion`. `motion` and `react-intersection-observer` dropped.
 - **Icons**: one inline Lucide-style stroke set in `src/shared/components/Icon.js`. Font Awesome dropped.
 - **Photos**: 21 real photos picked from the old `images/` folder, resized to at most 1800px, committed under `src/photos/` (4 MB) as static imports with alt text. The 338 MB `images/` folder is removed from the working tree (still in git history).
