@@ -19,10 +19,8 @@ const BRANCH_SLUGS = {
   "Hyderabad, India": "hyderabad",
   "Irvine, CA": "irvine",
   "Milwaukee, WI": "milwaukee",
-  "New Jersey": "robbinsville",
   "Ontario, Canada": "toronto",
   "Pittsburgh, PA": "pittsburgh",
-  "Roanoke, VA": "roanoke",
   "San Jose, CA": "san-francisco",
   "Seattle, WA": "seattle",
 };
