@@ -16,9 +16,6 @@ export const site = {
   instagram: "https://www.instagram.com/curingwithcare/",
   linkedin: "https://www.linkedin.com/company/curingwithcare",
   facebook: "https://www.facebook.com/people/curingwithcare/61551833566559/",
-  // Hidden until the blog server (Ghost on Oracle Cloud) is back up.
-  blogUrl: "https://blog.curingwithcare.org",
-  blogEnabled: false,
 };
 
 export const navItems = [

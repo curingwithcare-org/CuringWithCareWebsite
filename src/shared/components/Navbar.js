@@ -74,7 +74,7 @@ export default function Navbar() {
   }, [open]);
 
   const isActive = (href) => router.pathname === href || router.pathname.startsWith(`${href}/`);
-  const links = [...navItems, ...(site.blogEnabled ? [{ label: "Blog", href: site.blogUrl, external: true }] : [])];
+  const links = navItems;
 
   return (
     <>
@@ -105,11 +105,6 @@ export default function Navbar() {
                 {item.label}
               </Link>
             ))}
-            {site.blogEnabled && (
-              <a href={site.blogUrl} className="rounded-full px-3.5 py-2 text-[0.9375rem] font-medium text-ink-2 hover:bg-paper-2 hover:text-ink">
-                Blog
-              </a>
-            )}
             <Button href="/start-a-branch" className="ml-3 whitespace-nowrap">
               Start a Branch
             </Button>
