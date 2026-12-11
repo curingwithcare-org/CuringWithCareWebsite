@@ -2,6 +2,8 @@
 // Source: "New All Members List 2026-2027" → Branch & Chapter list tab
 // To update: edit this file only. Do not add emails or phone numbers.
 // The website reads this file directly (see src/utils/chapters.js), so edits here go live on the next deploy.
+// Optional per chapter: logo: "/chapters/<file>.png". Put a square PNG (512x512 or so, transparent or
+// white background) in public/chapters/ first. Without a logo the Branches page shows the CARE logo instead.
 // Confirmed with Director of Chapters (Isha V), 9/27/26. Upper St. Clair confirmed as new.
 // 12/7/26: removed Robbinsville HS, Hunterdon Central Regional HS, Archmere Academy and Roanoke HS (reported closed).
 
