@@ -74,11 +74,6 @@ export default function Footer() {
                   <FooterLink item={item} />
                 </li>
               ))}
-              {site.blogEnabled && (
-                <li>
-                  <FooterLink item={{ label: "Blog", href: site.blogUrl, external: true }} />
-                </li>
-              )}
             </ul>
           </nav>
 
@@ -117,7 +112,12 @@ export default function Footer() {
           <p>
             © {new Date().getFullYear()} {site.name}. A 501(c)(3) nonprofit.
           </p>
-          <p>Run by students, for the people around them.</p>
+          <p>
+            Run by students, for the people around them.{" "}
+            <Link href="/privacy" className="underline-offset-4 hover:text-white hover:underline">
+              Privacy
+            </Link>
+          </p>
         </div>
       </Container>
     </footer>
