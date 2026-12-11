@@ -8,7 +8,9 @@
     "prebuild": "node scripts/check-data.mjs",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "drive-organizer:test": "node --test \"tools/drive-organizer/test/**/*.test.mjs\"",
+    "drive-organizer:sample": "node tools/drive-organizer/test/sample-dry-run.mjs"
   },
   "dependencies": {
     "@upstash/redis": "^1.41.1",
