@@ -150,7 +150,7 @@ export default function About({ stats }) {
           <Reveal className="mt-10">
             <StatRow
               stats={[
-                { value: `${stats.chapters}+`, label: "Chapters", note: `${stats.newChapters} new this year` },
+                { value: stats.chapters, label: "Chapters", note: `${stats.newChapters} new this year` },
                 { value: stats.branches, label: "Branches" },
                 { value: stats.members, label: "Members", note: "Across every chapter" },
                 { value: stats.raised, label: "Raised for cancer causes" },

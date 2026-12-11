@@ -95,7 +95,7 @@ export default function Home({ stats, countries, recent }) {
           <Reveal>
             <StatRow
               stats={[
-                { value: `${stats.chapters}+`, label: "Chapters", note: "And growing" },
+                { value: stats.chapters, label: "Chapters", note: "And growing" },
                 { value: stats.countries, label: "Countries", note: stats.countryNames.join(", ") },
                 { value: stats.members, label: "Members", note: "Across every chapter" },
                 { value: stats.raised, label: "Raised for cancer causes" },
