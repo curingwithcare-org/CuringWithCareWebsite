@@ -1,4 +1,4 @@
-// Checks data/chapters.js and data/events.js before a build, so a typo in a branch name or a
+// Checks data/chapters.js, data/events.js and data/competition.js before a build, so a typo in a branch name or a
 // missing photo fails here with a plain message instead of showing up on the live site.
 // Run it on its own with `npm run check`.
 
@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const { default: chapters } = await import(pathToFileURL(path.join(root, "data/chapters.js")).href);
 const { default: events } = await import(pathToFileURL(path.join(root, "data/events.js")).href);
+const { default: competition } = await import(pathToFileURL(path.join(root, "data/competition.js")).href);
 
 const errors = [];
 const warnings = [];
@@ -79,6 +80,46 @@ for (const event of events) {
   }
 }
 if (todos) warn(`events: ${todos} description${todos === 1 ? "" : "s"} still carry a [TODO: ...] note (hidden on the site until replaced)`);
+
+/* --------------------------------------------------------- competition */
+const isLink = (v) => typeof v === "string" && /^https:\/\/\S+$/.test(v);
+for (const key of ["keyDates", "prizes", "judges", "winners"]) {
+  if (!Array.isArray(competition[key])) fail(`competition: "${key}" must be a list`);
+}
+for (const d of competition.keyDates || []) {
+  if (!isText(d?.label) || !isText(d?.date)) fail(`competition: each key date needs a "label" and a "date" (found ${JSON.stringify(d)})`);
+}
+for (const p of competition.prizes || []) {
+  if (!isText(p?.place)) fail(`competition: a prize has no "place"`);
+  if (!Array.isArray(p?.items) || p.items.length === 0 || !p.items.every(isText)) fail(`competition: prize "${p?.place}" needs a list of "items"`);
+}
+for (const j of competition.judges || []) {
+  if (!isText(j?.name)) fail(`competition: a judge has no "name"`);
+  if (j?.title !== undefined && !isText(j.title)) fail(`competition: judge "${j?.name}": "title" must be text, or left out`);
+}
+if (competition.submissionFormUrl !== "" && !isLink(competition.submissionFormUrl)) {
+  fail(`competition: "submissionFormUrl" must be empty ("") or a full https:// link`);
+}
+const winnerPlaces = new Set();
+for (const w of competition.winners || []) {
+  const where = `competition: winner "${w?.title || "?"}"`;
+  if (!(Number.isInteger(w?.place) && w.place >= 1 && w.place <= 10)) fail(`${where}: "place" must be a number from 1 to 10`);
+  else if (winnerPlaces.has(w.place)) fail(`${where}: place ${w.place} is used twice`);
+  winnerPlaces.add(w?.place);
+  if (!isText(w?.title)) fail(`${where}: missing "title"`);
+  if (!isText(w?.author)) fail(`${where}: missing "author"`);
+  if (w?.pdfUrl !== undefined) {
+    if (typeof w.pdfUrl !== "string" || !/^\/research\/[A-Za-z0-9._-]+\.pdf$/.test(w.pdfUrl)) fail(`${where}: "pdfUrl" must look like /research/<name>.pdf`);
+    else if (!existsSync(path.join(root, "public", w.pdfUrl))) fail(`${where}: PDF file public${w.pdfUrl} does not exist`);
+  }
+}
+// Placeholders such as "[Workshop date]" must not reach the page.
+const competitionText = [];
+JSON.stringify(competition, (key, value) => {
+  if (typeof value === "string") competitionText.push(value);
+  return value;
+});
+if (competitionText.some((t) => /\[[^\]]+\]/.test(t))) fail(`competition: something still has a [placeholder] in square brackets; fill it in or remove it`);
 
 /* -------------------------------------------------------------- report */
 const chapterCount = chapters.reduce((n, r) => n + (r.chapters || []).length, 0);

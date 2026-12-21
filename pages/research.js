@@ -7,6 +7,9 @@ import Reveal from "../src/shared/components/Reveal";
 import CtaBand from "../src/shared/components/CtaBand";
 import { Container, Section, SectionHeading } from "../src/shared/components/Section";
 import photos from "../src/shared/photos";
+import competition from "../data/competition";
+
+const dateOf = (label) => competition.keyDates.find((d) => d.label === label)?.date;
 
 const editions = [
   {
@@ -56,6 +59,23 @@ export default function Research() {
 
       <Section tone="white">
         <Container>
+          <Reveal className="mb-14 rounded-band bg-care-50 p-6 ring-1 ring-inset ring-care-200 md:mb-20 md:p-10">
+            <p className="text-eyebrow text-care-700">2027 competition</p>
+            <h2 className="font-display text-h2 mt-3 max-w-3xl font-semibold text-ink">curingwithCARE International Cancer Literature Review Competition 2027</h2>
+            <p className="mt-4 max-w-2xl text-ink-2">
+              A free cancer literature review competition for high school students around the world, judged by cancer researchers.
+              Submissions open {dateOf("Submissions open")}. The deadline is {dateOf("Submission deadline")}.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Button href="/competition" icon="arrow-right">
+                Competition details
+              </Button>
+              <Button href="/competition#register" variant="secondary">
+                Register
+              </Button>
+            </div>
+          </Reveal>
+
           <SectionHeading eyebrow="Review paper competition" title="Two editions, published in full." />
           <div className="mt-10 space-y-10">
             {editions.map((e, i) => (
@@ -81,13 +101,13 @@ export default function Research() {
         <Container>
           <div className="grid gap-10 md:grid-cols-12">
             <div className="md:col-span-5">
-              <SectionHeading eyebrow="How it works" title="Pick a prompt. Write. Submit." lead="Open to high school students anywhere. No prior research experience needed." />
+              <SectionHeading eyebrow="2027 competition" title="How it works" lead="Open to high school students anywhere in the world." />
             </div>
             <ol className="md:col-span-7 space-y-6">
               {[
-                ["Choose a prompt", "Each edition publishes two to four prompts on a cancer topic. You pick one."],
-                ["Write a review paper", "A review paper summarizes and weighs existing research. Teams of up to three are welcome."],
-                ["Get judged and placed", "Papers are read by a CARE panel. Winners are announced on this site and the first-place paper is published."],
+                ["Register", "Entry is free. You may work alone or with one partner, and only one of you needs to register."],
+                ["Write a literature review", "There is one prompt this year. A literature review summarizes and critically analyzes existing published research. Original experiments or data collection are not required."],
+                ["Get judged and placed", `Papers are scored by a panel of cancer researchers. Winners are announced publicly on ${dateOf("Winners announced publicly")}.`],
               ].map(([title, text], i) => (
                 <Reveal as="li" key={title} delay={i * 80} className="flex gap-5">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white font-display text-xl font-semibold text-care-700 ring-1 ring-inset ring-care-200">
@@ -101,17 +121,10 @@ export default function Research() {
               ))}
             </ol>
           </div>
-          <div className="mt-10 rounded-card bg-white p-6 ring-1 ring-inset ring-care-200 md:p-8">
-            <p className="text-eyebrow text-care-700">2026 · Third edition</p>
-            <p className="mt-2 text-lg text-ink">Coming soon. Dates, prompts and how to submit will be posted here.</p>
-            <p className="mt-2 text-ink-2">
-              Until then, questions about the competition go to{" "}
-              <Link href="/contact" className="font-semibold text-care-700 underline-offset-4 hover:underline">
-                the contact page
-              </Link>
-              .
-            </p>
-          </div>
+          <Link href="/competition" className="mt-10 inline-flex min-h-11 items-center gap-1.5 font-semibold text-care-700 hover:underline underline-offset-4">
+            Full rules on the competition page
+            <Icon name="arrow-right" size={18} />
+          </Link>
         </Container>
       </Section>
 
