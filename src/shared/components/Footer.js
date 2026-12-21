@@ -9,6 +9,7 @@ const explore = [
   { label: "Branches", href: "/branches" },
   { label: "Past events", href: "/events" },
   { label: "Research", href: "/research" },
+  { label: "Competition", href: "/competition" },
   { label: "Journalism", href: "/journalism" },
   { label: "Team", href: "/team" },
 ];

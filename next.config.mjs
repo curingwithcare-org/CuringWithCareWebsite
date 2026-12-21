@@ -1,9 +1,13 @@
 const isDev = process.env.NODE_ENV !== "production";
 
-// The pages load nothing from other domains, so the policy mostly allows only the site's own
-// files. The two exceptions are for the Journalism uploads: the browser sends files straight
-// to Vercel Blob's API at vercel.com/api/blob (connect-src), and signing in with Google is a plain redirect, which CSP
-// does not restrict.
+// The pages load almost nothing from other domains, so the policy mostly allows only the site's
+// own files. The exceptions:
+// - Journalism uploads: the browser sends files straight to Vercel Blob's API at
+//   vercel.com/api/blob (connect-src). Signing in with Google is a plain redirect, which CSP
+//   does not restrict.
+// - The competition page (/competition) embeds its registration Google Form in an iframe, so
+//   frame-src allows docs.google.com and nothing else. Without a frame-src, default-src 'self'
+//   blocks every outside iframe.
 // Static pages can't carry nonces, and Next writes a per-build inline bootstrap
 // script into each page, so inline scripts are allowed (Next's documented setup for static
 // sites). Dev mode also needs eval for fast refresh.
@@ -21,6 +25,8 @@ const contentSecurityPolicy = [
   `img-src 'self' data: blob: ${blobHost}`,
   // pdf.js renders PDF thumbnails in a worker bundled with the site.
   "worker-src 'self'",
+  // The registration Google Form embedded on /competition.
+  "frame-src https://docs.google.com",
   "font-src 'self'",
   // The trailing slash matters: a CSP path without one must match exactly, and the Blob client
   // calls /api/blob/ and /api/blob/mpu. Files themselves are opened by navigation, not fetch.

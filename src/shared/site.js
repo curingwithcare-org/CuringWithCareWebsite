@@ -23,6 +23,7 @@ export const navItems = [
   { label: "Branches", href: "/branches" },
   { label: "Events", href: "/events" },
   { label: "Research", href: "/research" },
+  { label: "Competition", href: "/competition" },
   { label: "Journalism", href: "/journalism" },
   { label: "Team", href: "/team" },
 ];
